@@ -67,6 +67,7 @@ jobs:
           src/test/ocr-setup-message.test.ts
           src/test/monitor-ui-bugs.test.tsx
           src/test/on-device-timeout-recovery.test.ts
+          src/test/on-device-timeout-message.test.ts
           src/lib/services/compliance.ts
           src/test/compliance-screen.test.tsx
 

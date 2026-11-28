@@ -542,7 +542,7 @@ export const pt: Translations = {
   on_device_init_timeout_error:
     "O Chrome não preparou o modelo no dispositivo durante 60 segundos sem progresso. Use o Chrome para computador numa versão compatível e mantenha esta página aberta enquanto o modelo é descarregado. Esta tentativa não enviou texto extraído para o serviço de nuvem do Firebase.",
   on_device_generation_timeout_error:
-    "O modelo no dispositivo não devolveu um resultado em 120 segundos. Esta tentativa não enviou texto extraído para o serviço de nuvem do Firebase. Tente um documento mais curto ou escolha IA na nuvem e autorize explicitamente o processamento.",
+    "O modelo no dispositivo não devolveu um resultado em {{seconds}} segundos. Esta tentativa não enviou texto extraído para o serviço de nuvem do Firebase. Tente um documento mais curto ou escolha IA na nuvem e autorize explicitamente o processamento.",
   on_device_timeout_choose_cloud: "Escolher IA na nuvem",
   progress_default: "A preparar análise...",
 

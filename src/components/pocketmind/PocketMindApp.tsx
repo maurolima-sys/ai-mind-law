@@ -150,6 +150,7 @@ import {
   isFirebaseConfigured,
   isInvalidFirebaseAppCheckTokenError,
   isAppCheckThrottledError,
+  ON_DEVICE_GENERATION_TIMEOUT_MS,
 } from "@/lib/services/firebaseAi";
 import { markUnpaginatedEvidenceUnverified } from "@/lib/services/ocrEvidence";
 import {
@@ -1471,7 +1472,9 @@ export function PocketMindApp({
       timeoutStage === "initialization"
         ? t("on_device_init_timeout_error")
         : timeoutStage === "generation"
-          ? t("on_device_generation_timeout_error")
+          ? t("on_device_generation_timeout_error", {
+              seconds: ON_DEVICE_GENERATION_TIMEOUT_MS / 1000,
+            })
           : isAppCheckThrottledError(error)
             ? t("firebase_app_check_throttled_error")
             : isInvalidFirebaseAppCheckTokenError(error)
@@ -2305,7 +2308,10 @@ export function PocketMindApp({
               onDeviceTimeout={
                 processingChoice === "local" &&
                 (errorMessage === t("on_device_init_timeout_error") ||
-                  errorMessage === t("on_device_generation_timeout_error"))
+                  errorMessage ===
+                    t("on_device_generation_timeout_error", {
+                      seconds: ON_DEVICE_GENERATION_TIMEOUT_MS / 1000,
+                    }))
               }
               inputRef={fileInputRef}
               onFileChange={handleFileChange}

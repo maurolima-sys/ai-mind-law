@@ -14,6 +14,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 - Hybrid mode is unchanged: there, an on-device timeout still goes to the consented cloud fallback.
 - Tests: `src/test/on-device-timeout-recovery.test.ts`.
 
+### Fixed — on-device timeout message stated the wrong limit
+
+- When on-device generation timed out, the message said the model gave no result "within 120 seconds" (en/pt/es), but the enforced limit is 180 s (`ON_DEVICE_GENERATION_TIMEOUT_MS`). The message now takes the number from that constant, so it stays correct if the limit changes.
+- Tests: `src/test/on-device-timeout-message.test.ts`.
+
 ### Fixed — processing monitor and Processing screen issues found in a judge walkthrough
 
 - The monitor's "Inference engine" said **On-device** during a Cloud AI run before any response arrived, because cloud runs also emit `model-ready`. The `initializing` event now carries the selected mode, and the label shows Cloud / On-device / Hybrid policy until a response reports the real source. The label is translated (en/pt/es).
