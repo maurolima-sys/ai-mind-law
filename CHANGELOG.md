@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — on-device-only analysis stopped at the first slow section
+
+- In on-device-only mode, one section that passed the 180 s on-device generation timeout ended the whole analysis. A production run stopped requesting section 2 of 4 after 05:32. Now a timed-out section is split in half and retried **on this device**, at most once per section (`MAX_ON_DEVICE_TIMEOUT_SPLITS`). Nothing is sent to the cloud. If a half also times out, the analysis stops with the timeout message as before.
+- The monitor shows a new `local-split` event ("Section N took too long on this device; retrying it as two smaller sections…", en/pt/es).
+- Hybrid mode is unchanged: there, an on-device timeout still goes to the consented cloud fallback.
+- Tests: `src/test/on-device-timeout-recovery.test.ts`.
+
 ### Fixed — processing monitor and Processing screen issues found in a judge walkthrough
 
 - The monitor's "Inference engine" said **On-device** during a Cloud AI run before any response arrived, because cloud runs also emit `model-ready`. The `initializing` event now carries the selected mode, and the label shows Cloud / On-device / Hybrid policy until a response reports the real source. The label is translated (en/pt/es).

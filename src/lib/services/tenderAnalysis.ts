@@ -38,7 +38,16 @@ import type { PreferenceLocale } from "@/lib/preferences";
 type Chunk = {
   pages: Array<{ sourceIndex: number; location: string; text: string }>;
   heading?: string;
+  /** How many times this section was split after an on-device timeout. */
+  timeoutSplits?: number;
 };
+
+/**
+ * In on-device-only mode, a section that times out is split in half and
+ * retried on this device, at most this many times. Each split costs another
+ * full on-device timeout, so the bound keeps a failing run from stalling.
+ */
+const MAX_ON_DEVICE_TIMEOUT_SPLITS = 1;
 export type { InferenceSource } from "@/lib/services/inferenceSource";
 type ProgressUpdate = {
   phase: "preparing" | "analyzing";
@@ -60,7 +69,8 @@ export type AnalysisProgressEvent =
   | { type: "response"; source: InferenceSource }
   | { type: "output-validated"; section: number; total: number }
   | { type: "checking-evidence" }
-  | { type: "rechunk"; newTotal: number };
+  | { type: "rechunk"; newTotal: number }
+  | { type: "local-split"; section: number; newTotal: number };
 
 export const MAX_CHUNK_CHARACTERS = 16_000;
 export const ON_DEVICE_CHUNK_CHARACTERS = 4_000;
@@ -724,6 +734,32 @@ export async function analyzeTender(
         const smallerChunks = splitOversizedChunk(chunk);
         if (smallerChunks) {
           chunks.splice(index, 1, ...smallerChunks);
+          index--;
+          continue;
+        }
+      }
+      // On-device-only mode never falls back to the cloud. A generation
+      // timeout there is retried on this device with smaller sections.
+      if (
+        preference === "local" &&
+        getOnDeviceTimeoutStage(error) === "generation" &&
+        (chunk.timeoutSplits ?? 0) < MAX_ON_DEVICE_TIMEOUT_SPLITS
+      ) {
+        const smallerChunks = splitOversizedChunk(chunk);
+        if (smallerChunks) {
+          const splits = (chunk.timeoutSplits ?? 0) + 1;
+          chunks.splice(
+            index,
+            1,
+            ...smallerChunks.map((part) => ({ ...part, timeoutSplits: splits })),
+          );
+          options.onEvent?.({ type: "local-split", section: index + 1, newTotal: chunks.length });
+          onProgress({
+            phase: "analyzing",
+            completed: index,
+            total: chunks.length,
+            detail: `Section ${index + 1} took too long on this device; retrying it as two smaller sections.`,
+          });
           index--;
           continue;
         }

@@ -64,6 +64,8 @@ export const pt: Translations = {
   monitor_cancel_dismiss: "Continuar a executar",
   monitor_cancelled_message: "A análise foi cancelada.",
   monitor_back_to_processing: "Voltar ao Processamento",
+  monitor_local_split:
+    "A secção {{section}} demorou demasiado neste dispositivo; a tentar de novo em duas secções menores neste dispositivo ({{newTotal}} no total). Nada é enviado para a nuvem.",
   monitor_engine_label: "Motor de inferência",
   monitor_engine_on_device: "No dispositivo",
   monitor_engine_cloud: "Nuvem",
