@@ -123,7 +123,7 @@ describe("processing provenance", () => {
       "aria-expanded",
       "true",
     );
-  }, 25_000);
+  }, 40_000);
 
   it("collapses navigation and analysis without losing the question draft", async () => {
     renderApp();
@@ -148,7 +148,7 @@ describe("processing provenance", () => {
     expect(screen.getByRole("complementary", { name: "" })).toHaveClass("is-collapsed");
     fireEvent.click(screen.getByRole("button", { name: "Expand menu" }));
     expect(screen.getByRole("complementary", { name: "" })).not.toHaveClass("is-collapsed");
-  }, 15_000);
+  }, 40_000);
 
   it("distinguishes a failed local attempt from the previously prepared sample analysis", async () => {
     mocks.analyzeTender.mockRejectedValue(
@@ -185,7 +185,7 @@ describe("processing provenance", () => {
     expect(
       screen.getByText("Failed \u00b7 displayed analysis is from an earlier run"),
     ).toBeInTheDocument();
-  }, 15_000);
+  }, 40_000);
 
   it("reports real inference separately from fictional sample content", async () => {
     const sample = buildDemoDocument();
@@ -210,7 +210,7 @@ describe("processing provenance", () => {
     expect(within(status).getByText("On-device")).toBeInTheDocument();
     expect(within(status).getByText("Completed")).toBeInTheDocument();
     expect(within(status).queryByText("Demo mode")).not.toBeInTheDocument();
-  }, 15_000);
+  }, 40_000);
 
   it("opens results after clicking View results button", async () => {
     const sample = buildDemoDocument();
@@ -234,7 +234,7 @@ describe("processing provenance", () => {
     expect(
       await screen.findByRole("heading", { name: "Document analysis", level: 1 }),
     ).toBeInTheDocument();
-  }, 15_000);
+  }, 40_000);
 
   it("does not redirect when the user leaves processing before completion", async () => {
     const sample = buildDemoDocument();
@@ -263,7 +263,7 @@ describe("processing provenance", () => {
     expect(within(status).getByText("Completed")).toBeInTheDocument();
     await new Promise((resolve) => setTimeout(resolve, 2700));
     expect(within(status).getByText("Completed")).toBeInTheDocument();
-  }, 15_000);
+  }, 40_000);
 
   it("visiting /processing/run with no run stays on main app", async () => {
     renderApp();

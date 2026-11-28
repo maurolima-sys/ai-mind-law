@@ -203,11 +203,20 @@
 
 ---
 
+### 22. App Check com reCAPTCHA Enterprise não verificado em produção
+
+- **Commits**: `0f9474a` (ReCaptchaEnterpriseProvider em todos os envs), `ef4a84d` (limited-use tokens), `af4d42c` (deteção de erro 401 App Check), `f739a33` (401 adicionado a retryable codes)
+- **Sintoma original**: App Check configurado no código mas sem confirmação de chamada real bem-sucedida em produção.
+- **Causa**: `ReCaptchaEnterpriseProvider` implementado em `firebaseAi.ts`; site key pública em `.env` e `.env.public` (`VITE_FIREBASE_APPCHECK_RECAPTCHA_SITE_KEY`); debug bypass via `window.FIREBASE_APPCHECK_DEBUG_TOKEN` apenas em DEV. Tokens limited-use ativados (`useLimitedUseAppCheckTokens: true`). Deteção de erros 401/throttle com mensagens i18n EN/PT/ES.
+- **Evidência de resolução**: Produção 2026-11-20, build `ed19ed4` — `exchangeRecaptchaEnterpriseToken` HTTP 200 observado no Network panel; análise completou com `Cloud (IN_CLOUD)`. Registado em `CHANGELOG.md`, `EVALUATOR_WALKTHROUGH.md` e `ChangelogPage.tsx`.
+- **Estado**: ✅ Resolvido — reCAPTCHA Enterprise funcional em produção conforme observado em 2026-11-20.
+
+---
+
 ## Problemas em Aberto / A Monitorizar
 
 | #   | Problema                                                                                                                              | Risco                                                                      | Próximo passo                                                                                                     |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| A   | App Check em produção está configurado no código com reCAPTCHA Enterprise, mas o sucesso de uma chamada real ainda não foi verificado | Alto — configuração presente não comprova validação do provider no runtime | Fazer uma chamada live consentida e confirmar a resposta                                                          |
 | B   | On-device inference depende de Chrome + hardware disponível                                                                           | Médio — utilizadores sem suporte veem fallback cloud sem aviso claro       | Verificar mensagem de fallback na UI                                                                              |
 | C   | LlamaParse OCR sem teste real com PDF digitalizado                                                                                    | Médio — fluxo OCR não validado end-to-end                                  | Testar com PDF real sem texto selecionável                                                                        |
 | D   | `FIRECRAWL_API_KEY` deve permanecer server-side                                                                                       | Alto — exposição se colocada em `VITE_*`                                   | Variável encontrada no Vercel Production numa verificação anterior; validar a função quando o recurso for testado |
@@ -216,4 +225,4 @@
 
 ---
 
-_Estado base desta atualização: HEAD `049fe17`; ver limitações de verificação live acima._
+_Estado base desta atualização: HEAD `cd1ba02`; item A (reCAPTCHA Enterprise) fechado — evidência de produção 2026-11-20._

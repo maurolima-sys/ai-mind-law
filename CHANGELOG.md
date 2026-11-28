@@ -7,6 +7,14 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — processing monitor and Processing screen issues found in a judge walkthrough
+
+- The monitor's "Inference engine" said **On-device** during a Cloud AI run before any response arrived, because cloud runs also emit `model-ready`. The `initializing` event now carries the selected mode, and the label shows Cloud / On-device / Hybrid policy until a response reports the real source. The label is translated (en/pt/es).
+- A failed run showed "Processing failed" with no reason. The monitor now shows the same message as the app (for example the App Check errors), passed through the run's `errorMessage`.
+- "Back to Processing" after a failure opened the analysis page. It now goes to `/processing?doc=…`.
+- The Processing screen's sample output showed invoice fields (invoice number, vendor) in a tender app; it now shows tender fields. The local-processing card no longer claims "Works offline".
+- Tests: `src/test/monitor-ui-bugs.test.tsx`.
+
 ### Fixed — OCR setup message pointed to a Lovable connector
 
 - When external OCR is not configured, the app told users to "link the LlamaParse Platform connector … in Lovable". The OCR server function reads `LLAMACLOUD_API_KEY` from the server environment and uses no connector. The message now says to set `LLAMACLOUD_API_KEY` (en/pt/es), and the user guide quotes it. STATUS.md and the evaluator walkthrough now give the new test count (217 tests, 39 files).

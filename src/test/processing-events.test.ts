@@ -205,7 +205,7 @@ describe("analysis activity events", () => {
       },
     );
     expect(events).toEqual([
-      { type: "initializing" },
+      { type: "initializing", mode: "local" },
       { type: "model-download", percent: 50 },
       { type: "model-ready" },
       { type: "request-started", section: 1, total: 1 },

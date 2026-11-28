@@ -48,6 +48,10 @@ function ProcessingRunPage() {
     cancelTriggerRef.current?.focus();
   }
 
+  function handleBackToProcessing() {
+    void navigate({ to: "/processing", search: { doc: run!.documentId } });
+  }
+
   function handleOpenResults() {
     const docId = run!.documentId;
     void navigate({ to: "/analysis/$docId", params: { docId } }).then(() => clearRun());
@@ -81,8 +85,10 @@ function ProcessingRunPage() {
             events: run.events,
             ...(run.startedAt !== undefined ? { startedAt: run.startedAt } : {}),
             ...(run.result ? { result: run.result } : {}),
+            ...(run.errorMessage ? { errorMessage: run.errorMessage } : {}),
           }}
           onOpenResults={handleOpenResults}
+          onBackToProcessing={handleBackToProcessing}
           sectionSoundEnabled={sectionSoundEnabled}
           {...(run.status === "running" || run.status === "waiting"
             ? { onCancel: handleCancelRequest }

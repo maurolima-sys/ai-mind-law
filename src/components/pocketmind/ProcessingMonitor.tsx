@@ -36,6 +36,7 @@ export type MonitorState = {
   status: "running" | "waiting" | "failed" | "completed";
   events: MonitorEvent[];
   result?: Analysis;
+  errorMessage?: string;
   autoOpen?: boolean;
   startedAt?: number;
 };
@@ -169,11 +170,14 @@ function useSectionSound(events: MonitorEvent[], soundEnabled: boolean) {
 export function ProcessingMonitor({
   monitor,
   onOpenResults,
+  onBackToProcessing,
   onCancel,
   sectionSoundEnabled = true,
 }: {
   monitor: MonitorState;
   onOpenResults: () => void;
+  /** Where "Back to Processing" goes after a failed or cancelled run. */
+  onBackToProcessing?: () => void;
   onCancel?: () => void;
   sectionSoundEnabled?: boolean;
 }) {
@@ -247,16 +251,32 @@ export function ProcessingMonitor({
   // Current inference source label for radar badge
   const lastResponse = [...monitor.events].reverse().find((e) => e.type === "response") as
     Extract<MonitorEvent, { type: "response" }> | undefined;
-  const inferenceSourceLabel =
+  // Before any response, show the selected mode rather than guessing from
+  // initialization events (cloud runs also emit "model-ready").
+  const selectedMode = (
+    monitor.events.find((e) => e.type === "initializing") as
+      Extract<MonitorEvent, { type: "initializing" }> | undefined
+  )?.mode;
+  const inferenceSource: "on-device" | "cloud" | "cloud-fallback" | null =
     lastResponse?.source === "ON_DEVICE"
-      ? "On-device"
+      ? "on-device"
       : lastResponse?.source === "IN_CLOUD"
-        ? "Cloud"
+        ? "cloud"
         : monitor.events.some((e) => e.type === "cloud-retry" || e.type === "quota-daily")
-          ? "Cloud fallback"
-          : monitor.events.some((e) => e.type === "initializing" || e.type === "model-ready")
-            ? "On-device"
-            : null;
+          ? "cloud-fallback"
+          : selectedMode === "cloud"
+            ? "cloud"
+            : selectedMode === "local"
+              ? "on-device"
+              : null;
+  const inferenceSourceLabel =
+    inferenceSource === "on-device"
+      ? t("monitor_engine_on_device")
+      : inferenceSource === "cloud"
+        ? t("monitor_engine_cloud")
+        : inferenceSource === "cloud-fallback"
+          ? t("monitor_engine_cloud_fallback")
+          : null;
 
   const progress =
     latest?.type === "text-page" && latest.total > 0
@@ -321,11 +341,11 @@ export function ProcessingMonitor({
 
         {/* Inference engine row */}
         <div className="pm-monitor-engine-row">
-          <span className="pm-monitor-engine-label">Inference engine</span>
+          <span className="pm-monitor-engine-label">{t("monitor_engine_label")}</span>
           <span className="pm-monitor-engine-value">
             {inferenceSourceLabel ? (
               <>
-                {inferenceSourceLabel === "On-device" ? (
+                {inferenceSource === "on-device" ? (
                   <Laptop size={11} aria-hidden="true" />
                 ) : (
                   <Cloud size={11} aria-hidden="true" />
@@ -333,7 +353,7 @@ export function ProcessingMonitor({
                 {inferenceSourceLabel}
               </>
             ) : (
-              "Hybrid policy"
+              t("monitor_engine_hybrid")
             )}
           </span>
         </div>
@@ -488,12 +508,17 @@ export function ProcessingMonitor({
             </div>
           </div>
         )}
+        {canClose && !counts && monitor.errorMessage && (
+          <p className="pm-monitor-error" role="alert">
+            {monitor.errorMessage}
+          </p>
+        )}
         {canClose && !counts && (
           <div className="pm-monitor-actions">
             <button
               type="button"
               className="pm-button pm-button--ghost-cancel"
-              onClick={onOpenResults}
+              onClick={onBackToProcessing ?? onOpenResults}
             >
               {t("monitor_back_to_processing")}
             </button>
