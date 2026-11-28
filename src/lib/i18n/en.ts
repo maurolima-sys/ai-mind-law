@@ -530,7 +530,8 @@
   ocr_analyze_extracted: "Analyze the text available in this browser",
   ocr_checking: "Checking whether external OCR is enabled...",
   ocr_disabled_title: "External OCR is not enabled.",
-  ocr_disabled_desc: "Link the LlamaParse Platform connector to this project in Lovable.",
+  ocr_disabled_desc:
+    "Set LLAMACLOUD_API_KEY in the server environment of this deployment to enable it.",
   ocr_check_again: "Check again",
   ocr_error: "Could not check connector availability.",
   ocr_retry: "Retry check",

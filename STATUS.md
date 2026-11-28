@@ -9,7 +9,7 @@
 | Commit | `f53843c` (merge PR #13) |
 | Branch | `main` |
 | Date | 2026-11-28 |
-| Tests | 214 passing across 38 files |
+| Tests | 217 passing across 39 files |
 | TypeScript | clean (`tsc --noEmit`) |
 | Build | `bun run build` succeeds |
 | Deploy | https://ai-mind-law.vercel.app/ |
