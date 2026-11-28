@@ -7,6 +7,10 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — flaky UI test timeouts
+
+- `vitest.config.ts` sets `testTimeout: 20_000`. Full-app render tests take about 1 s alone but reached 4.7–5 s (and once timed out in `src/test/evaluation.test.tsx`) under full-suite load, against Vitest's 5 s default. Some tests in `processing-provenance.test.tsx` already worked around this with per-test 15–25 s timeouts; `evaluation`, `evaluation-logout` and `compliance-screen` had none.
+
 ### Changed — repository hygiene and Firebase MCP server
 
 - `.mcp.json` adds the Firebase MCP server, pinned to `firebase-tools@15.37.0` and limited to the `core`, `remoteconfig`, `apphosting` and `developerknowledge` tool groups.
