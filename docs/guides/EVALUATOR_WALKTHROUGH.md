@@ -19,6 +19,8 @@
 
 ## 2. Quick-start
 
+> **Time to expect.** The fastest way to see a full analysis is **Cloud AI on the built-in fictional sample**: about 1–2 minutes (1 min 31 s in production on 2026-11-28). **On-device** analysis with Chrome's Gemini Nano keeps the text on your machine but can take several minutes per section, depending on the hardware; it is best judged by starting a run and watching the monitor report `On-device`, rather than waiting for it to finish.
+
 1. Open **https://ai-mind-law.vercel.app/** in **desktop Chrome** (required for on-device inference).
 2. The dashboard loads with a fictional sample tender already selected — no upload needed.
 3. New visitors start in **Hybrid** mode. Open **Settings**, select **Cloud AI**, and click **Save changes**. Then open **Processing**: the middle card is now **Cloud AI processing**. Read and turn on its consent switch. If you click **Confirm and continue →** without consenting, a warning appears and the page scrolls to the switch. (Hybrid also works: it tries on-device first and falls back to the cloud with the same consent.)
