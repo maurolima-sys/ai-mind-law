@@ -8429,3 +8429,125 @@
 .pm-next-action:disabled::after {
   display: none;
 }
+
+/* ── Compliance matrix: four scannable columns, review always in view ───────── */
+.pm-compliance-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(250px, 300px);
+}
+.pm-matrix-table {
+  min-width: 0;
+}
+.pm-matrix-table th,
+.pm-matrix-table td {
+  padding-inline: 10px;
+}
+.pm-matrix-table td {
+  vertical-align: top;
+}
+.pm-matrix-col-requirement {
+  min-width: 220px;
+}
+.pm-matrix-col-category,
+.pm-matrix-col-evidence,
+.pm-matrix-col-review {
+  width: 1%;
+}
+.pm-matrix-table .pm-requirement-select {
+  max-width: none;
+  font-size: 11px;
+  line-height: 1.45;
+}
+.pm-matrix-cell-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  white-space: nowrap;
+}
+.pm-matrix-review-stack .pm-status-select,
+.pm-matrix-review-stack .pm-status-select select {
+  width: 100%;
+  min-width: 132px;
+}
+.pm-matrix-mandatory,
+.pm-matrix-optional {
+  font-size: 9px;
+  font-weight: 700;
+}
+.pm-matrix-mandatory {
+  color: var(--pm-red);
+}
+.pm-matrix-optional {
+  color: var(--pm-muted);
+}
+.pm-matrix-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--pm-blue);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.16s ease;
+}
+.pm-matrix-source-link:hover {
+  color: var(--pm-blue-strong);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.pm-matrix-source-link:focus-visible {
+  outline: 2px solid var(--pm-blue);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+/* Below ~1180px the evidence panel moves under the table so the matrix keeps its width. */
+@media (max-width: 1180px) {
+  .pm-compliance-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phones scroll the table sideways instead of crushing the requirement text. */
+@media (max-width: 680px) {
+  .pm-matrix-table {
+    min-width: 600px;
+  }
+  .pm-matrix-col-requirement {
+    min-width: 200px;
+  }
+}
+
+/* ── Topbar workspace label: one line, truncated ─────────────────────────── */
+.pm-user-pill {
+  min-width: 0;
+  max-width: 240px;
+}
+.pm-user-pill .pm-avatar {
+  flex: 0 0 auto;
+  background: var(--pm-blue);
+}
+.pm-user-text {
+  min-width: 0;
+}
+.pm-user-text strong,
+.pm-user-text small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Guide hint beside a target near the top edge, so it covers neither the
+   target nor the content right below it. */
+.pm-guide-side-hint {
+  position: fixed;
+  transform: translate(-100%, -50%);
+}
+.pm-guide-side-hint .pm-guide-cursor-hint {
+  position: static;
+  display: block;
+  box-shadow: 0 2px 6px oklch(0.2 0.05 268 / 0.25);
+}

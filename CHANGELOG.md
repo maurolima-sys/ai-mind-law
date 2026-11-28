@@ -19,6 +19,22 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 - The cloud fallback chain is now `gemini-3.8-flash` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite`. The Firebase AI Logic model catalog lists `gemini-3.8-flash` as the replacement for `gemini-3.6-flash` (shut down on the Agent Platform API on 2026-11-19), and production hybrid runs saw `gemini-3.6-flash` return HTTP 500 in every section. `gemini-4-hydrogen` is stable (released 2026-11-12) and does not require billing.
 - Monitor and retry messages now show "Gemini 4 Hydrogen". Chain order, timeouts and budgets are unchanged.
 
+### Changed — compliance matrix usability
+
+- The matrix now has four columns: Requirement · Category (with a Mandatory/Optional marker) · Evidence (verification plus source location) · Assessment · Review. The table no longer forces a 940 px minimum width, so both review selects are visible without horizontal scrolling at 1280 px and 1440 px, and rows are about 86 px tall instead of 110–165 px.
+- The source location reads as a link ("Page 2" / "Pág. 2", or the sheet/section label) that selects the requirement and shows its evidence; rows without a location say "No source" instead of "—".
+- Category chips, the category filter and the app-level sample banner text are translated (en/pt/es). Filters, CSV export, requirement text and evidence excerpts keep their original values.
+- A demo document shows one sample notice (the app banner) instead of two stacked notices.
+- The guided "Click here next" hint sits to the left of a target near the top edge instead of under it, so it no longer covers "Add document" or the banner below.
+- The topbar workspace label stays on one line and truncates, with the full name in its tooltip.
+- Below 1180 px the evidence panel moves under the table.
+
+### Fixed — compliance matrix
+
+- The requirement count in the sub-header and summary read "11 11 requirements"; it now reads "11 requirements".
+- On phones the compliance screen set `.pm-app` to `inert` on load while the evidence dialog it was meant for was never rendered, so nothing on the screen responded to taps. The evidence dialog now opens when a requirement or source link is tapped, closes with Escape or the close button, and returns focus to the row.
+- Tests: `src/test/compliance-screen.test.tsx`, `src/test/upload-modal.test.tsx` (GuidePointer hint placement).
+
 ### Changed — remember the cloud model that answered (G2 in `docs/PERFORMANCE_DIAGNOSIS.md`)
 
 - In a multi-section analysis, later sections now start the Gemini fallback chain at the model that last answered, instead of retrying a model that already failed. In production a hybrid run spent about 60–70 s per section on Gemini 3.8 Flash (timeout) and 3.6 Flash (HTTP 500) before 3.5 Flash-Lite answered.

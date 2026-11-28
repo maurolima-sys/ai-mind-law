@@ -1176,4 +1176,29 @@ export const pt: Translations = {
   doc_delete_error: "O documento não pôde ser eliminado. Os seus dados não foram alterados.",
 
   evidence_panel_close: "Fechar painel de evidência",
+
+  // ── Compliance matrix usability ──────────────────────────────────────────────
+  demo_banner_label:
+    "DADOS DE DEMONSTRAÇÃO — Análise ilustrativa, não extraída de um documento real de contratação.",
+  compliance_summary_reqs_unit: "requisitos",
+  compliance_col_review: "Avaliação · Revisão",
+  compliance_mandatory_badge: "Obrigatório",
+  compliance_optional_badge: "Opcional",
+  compliance_source_link: "Pág. {{page}}",
+  compliance_source_link_aria: "Mostrar evidência de origem para {{description}}",
+  compliance_no_source: "Sem origem",
+  category_technical: "Técnico",
+  category_administrative: "Administrativo",
+  category_legal: "Jurídico",
+  category_financial: "Financeiro",
+  category_eligibility: "Elegibilidade",
+  category_documentation: "Documentação",
+  category_delivery: "Execução",
+  category_information_security: "Segurança da informação",
+  category_business_continuity: "Continuidade do negócio",
+  category_service_management: "Gestão de serviços",
+  category_supply_chain: "Cadeia de abastecimento",
+  category_legal_regulatory: "Jurídico e regulamentar",
+  category_environmental: "Ambiental",
+  category_commercial: "Comercial",
 };
