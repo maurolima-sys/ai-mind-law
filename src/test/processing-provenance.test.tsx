@@ -74,6 +74,19 @@ function renderApp() {
 }
 
 describe("processing provenance", () => {
+  it("disables native history scroll restoration so revisiting processing starts at the top", async () => {
+    Object.defineProperty(window.history, "scrollRestoration", {
+      configurable: true,
+      writable: true,
+      value: "auto",
+    });
+    renderApp();
+
+    await screen.findByRole("navigation", { name: "Main navigation" });
+
+    expect(window.history.scrollRestoration).toBe("manual");
+  });
+
   it("zooms the source text and expands and restores the document viewer", async () => {
     renderApp();
     const navigation = await screen.findByRole("navigation", { name: "Main navigation" });

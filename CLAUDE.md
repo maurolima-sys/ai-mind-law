@@ -21,6 +21,7 @@ Browser-based procurement/tender review workspace: extracts text from PDF/DOCX/X
 bun install                 # install deps (bun is the package manager; both bun.lock and package-lock.json are tracked, Vercel builds with npm)
 bun run dev                 # dev server (Vite)
 bun run build               # production build
+bun run build:dev           # development-mode build
 bun run preview             # preview the production build
 bun run test                # vitest, one run (jsdom; setup in src/test/setup.ts)
 bun run test:watch          # watch mode
@@ -34,6 +35,8 @@ Validate before every commit (also the CI gate, `.github/workflows/ci.yml`):
 ```sh
 bunx tsc --noEmit && bun run test && bun run build
 ```
+
+CI also runs `bunx eslint` on an explicit file list in `ci.yml` (between the test and build steps). Files on that list must lint clean, so add new core modules and tests to it. `node scripts/pre-push-check.mjs` (add `--staged` to check staged files only) is the local secret/blocked-file gate: it rejects `.env*` files, `pocketmind-compliance.csv`, and API-key/debug-token patterns.
 
 ## Architecture
 

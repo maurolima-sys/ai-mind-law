@@ -14,6 +14,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 - No prompt, response, error or document text is recorded — only models, outcomes, HTTP statuses, durations and counts.
 - Tests: `src/test/pipeline-timing.test.ts`.
 
+### Fixed
+
+- Processing navigation now resets scroll after the new screen has completed layout and disables native history scroll restoration, preventing old `/processing?doc=…` positions from returning on revisit.
+- Guided tour no longer steals focus on mount: the focus-restore effect fired on every route change (each route mounts a fresh app instance), focusing the sidebar "Take the tour" button at the bottom of the page and scrolling the window down after the route's scroll-to-top reset.
+
 ### Fixed — frozen Bun CI install (`09bfffb`)
 
 - Regenerated `bun.lock` to include the declared `dotenv` dependency and the `vitest` range from `package.json`; pinned GitHub Actions to Bun 1.4.5.

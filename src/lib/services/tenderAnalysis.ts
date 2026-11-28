@@ -59,7 +59,8 @@ export type AnalysisProgressEvent =
   | { type: "local-retry" }
   | { type: "response"; source: InferenceSource }
   | { type: "output-validated"; section: number; total: number }
-  | { type: "checking-evidence" };
+  | { type: "checking-evidence" }
+  | { type: "rechunk"; newTotal: number };
 
 export const MAX_CHUNK_CHARACTERS = 16_000;
 export const ON_DEVICE_CHUNK_CHARACTERS = 4_000;
@@ -548,6 +549,9 @@ export async function analyzeTender(
   ]);
   const cloudModels = new Map<GeminiModelName, ReturnType<typeof createTenderModel>["model"]>();
   let localFallbackModel: ReturnType<typeof createTenderModel>["model"] | undefined;
+  // Persists across iterations: once on-device fails and cloud fallback is
+  // triggered, all subsequent sections must also use cloud-sized chunks.
+  let forcedCloudFallback = preference === "hybrid" && !deviceModelReady;
   for (let index = 0; index < chunks.length; index++) {
     const chunk = chunks[index];
     if (!chunk) throw new Error(`Missing analysis section ${index + 1}`);
@@ -564,7 +568,6 @@ export async function analyzeTender(
     let sectionTimedOut = false;
     let sectionError: string | undefined;
     const sectionStartMs = Date.now();
-    let forcedCloudFallback = preference === "hybrid" && !deviceModelReady;
     // Timing-only traces: model, outcome, status, duration and character
     // counts. Never prompt, response or error text.
     const attemptLog: AttemptTrace[] = [];
@@ -760,6 +763,10 @@ export async function analyzeTender(
         // Replace ALL remaining on-device chunks with the cloud-sized ones in one
         // splice so the total section count stabilises immediately.
         chunks.splice(index, chunks.length - index, ...largeChunks);
+        // Notify the monitor that the section count changed due to re-chunking
+        // for cloud inference. Without this, the monitor shows inconsistent
+        // totals (e.g. "1 of 4" then "1 of 3" then "2 of 4").
+        options.onEvent?.({ type: "rechunk", newTotal: chunks.length });
       }
       options.onEvent?.({ type: "cloud-retry" });
       onProgress({

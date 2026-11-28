@@ -176,6 +176,33 @@
 
 ---
 
+### 21. Scroll para o fundo ao navegar para `/processing` — auto-focus no botão "Confirm and continue"
+
+- **Sintoma**: Clicar em "Analyse the sample document" no Dashboard navegava para `/processing?doc=...` mas a página aparecia com scroll no fundo, mostrando o botão "Confirm and continue" em vez do topo.
+- **Causa raiz**: O browser faz auto-scroll para o primeiro elemento focusável interativo ao montar um novo ecrã. O `ProcessingScreen` tem o botão confirm perto do fundo — o browser scrollava até ele automaticamente antes de qualquer código React correr.
+- **Tentativas falhadas e porquê**:
+  1. `scrollRestoration: false` no router — não impede o auto-focus do browser.
+  2. `setTimeout(0)` com blur + scroll no `useEffect` do pai — corre tarde demais; o scroll já aconteceu.
+  3. `useLayoutEffect` + `useEffect` two-pass blur com `document.activeElement` — falhava porque `ProcessingScreen` tem uma prop chamada `document: DocumentRecord` que **shadowa** `window.document` dentro do componente. `document.activeElement` resolvia para a prop (um `DocumentRecord`), não para o DOM — o blur nunca disparava.
+  4. Corrigido para `window.document.activeElement` mas ainda falhava — o `useEffect` corre após o paint, o scroll já estava feito.
+  5. `tabIndex={-1}` + `ref` no container + `useEffect` com `focus({ preventScroll: true })` — o focus era reclamado mas **depois** do browser já ter scrollado; o scroll não era revertido.
+- **Fix correto**: Substituir `useEffect` por `useLayoutEffect` no `ProcessingScreen`.
+  ```tsx
+  // Em ProcessingScreen — corre antes do browser pintar, impedindo o auto-scroll
+  useLayoutEffect(() => {
+    screenRef.current?.focus({ preventScroll: true });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  ```
+  O container tem `tabIndex={-1}` e `style={{ outline: "none" }}`. O `useLayoutEffect` corre de forma **síncrona após o DOM ser mutado mas antes do browser pintar**, por isso o focus é reclamado antes de o browser ter oportunidade de fazer auto-scroll para o botão confirm.
+- **Regra geral para problemas de scroll/focus no mount**:
+  - Se `useEffect` chega tarde demais para impedir scroll → usar `useLayoutEffect`.
+  - Verificar sempre se props com nomes como `document`, `window`, `location` **shadowam** os globais do browser dentro do componente — usar `window.document`, `window.location` explicitamente quando necessário.
+  - `tabIndex={-1}` num container torna-o focusável programaticamente sem entrar na ordem de Tab natural.
+  - `focus({ preventScroll: true })` foca sem causar scroll adicional.
+
+---
+
 ## Problemas em Aberto / A Monitorizar
 
 | #   | Problema                                                                                                                              | Risco                                                                      | Próximo passo                                                                                                     |
