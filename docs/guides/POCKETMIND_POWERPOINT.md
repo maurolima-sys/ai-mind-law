@@ -105,9 +105,9 @@ Drop each block into PowerPoint, Google Slides, or Keynote. Visual identity: nav
 
 - Filter by category (Technical, Legal, Financial, Eligibility, …) and review status
 - Inspect each requirement's evidence and source page
-- Set review status: Pending → Reviewed → Satisfied, or Unclear
+- Set a compliance assessment (Compliant / Partially / Non-compliant) and a review status (Pending → Reviewed → Approved)
 - Add review notes; export to CSV
-  **Speaker notes:** “This is where requirements become an actionable checklist your team can track.” Note: review status and notes are session-only — export before closing.
+  **Speaker notes:** “This is where requirements become an actionable checklist your team can track.” Note: assessments, review status and notes are saved locally in this browser (IndexedDB), not synced — export a CSV to share them.
 
 ---
 

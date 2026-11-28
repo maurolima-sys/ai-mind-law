@@ -7,6 +7,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — guides aligned with the code (drift report)
+
+- `docs/guides/POCKETMIND_USER_GUIDE.md`: the hybrid on-device pass is 45 s (180 s only in on-device-only mode), the cloud chain is Gemini 3.8 Flash → Gemini 4 Hydrogen → Gemini 3.5 Flash-Lite with 60 s attempts and a 180 s section budget, and later sections start at the model that answered. The compliance matrix is described with its four columns, the separate assessment and review (Pending / Reviewed / Approved), how old Satisfied/Unclear rows carry over, local IndexedDB persistence (not "session only"), and the current CSV columns and subtitle.
+- `docs/guides/POCKETMIND_POWERPOINT.md`: same review states and persistence note on the compliance slide.
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: four-column matrix with source links; test count 214 (38 files).
+
 ### Changed — documentation aligned with the code (drift report)
 
 - README: the build label now comes from the deployed commit instead of a hard-coded hash. Narration is documented as Mistral Voxtral TTS (not ElevenLabs), and LlamaParse OCR as a server function using `LLAMACLOUD_API_KEY` (not the Lovable connector). The execution report section now covers `stages` and `attemptLog`. The hybrid on-device pass has a 45 s budget, and the 2026-11-23 on-device-only run is no longer contradicted elsewhere.
