@@ -17,6 +17,10 @@ export default defineConfig({
     globals: true,
     pool: "vmThreads",
     setupFiles: ["./src/test/setup.ts"],
+    // Full-app render tests take ~1 s alone but can approach or pass the 5 s
+    // default when the whole suite runs in parallel on a loaded machine or CI
+    // runner. Individual tests may still set a longer timeout.
+    testTimeout: 20_000,
     include: ["src/**/*.{test,spec}.{ts,tsx}"],
   },
   resolve: {
