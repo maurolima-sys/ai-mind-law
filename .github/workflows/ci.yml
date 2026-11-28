@@ -62,6 +62,7 @@ jobs:
           src/test/model-fallback.test.ts
           src/test/csv.test.ts
           src/test/tender-analysis.test.ts
+          src/test/pipeline-timing.test.ts
 
       - name: Build application
         run: bun run build

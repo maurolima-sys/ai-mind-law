@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — pipeline timing instrumentation (G5 in `docs/PERFORMANCE_DIAGNOSIS.md`)
+
+- `generateWithModelFallback` accepts `onAttempt` and reports each request as `{ model, outcome, status?, durationMs }` (outcomes: `success`, `timeout`, `http-error`, `quota-exhausted`, `quota-skipped`, `error`; on-device attempts use model `on-device`).
+- `SectionTrace` gains `attemptLog`, `promptChars` and `responseChars` (character counts only); `ExecutionReport` gains `stages` with `extractMs`, `ocrMs`, `deviceInitMs` and `evidenceMs`. All fields are optional, so stored analyses stay valid.
+- No prompt, response, error or document text is recorded — only models, outcomes, HTTP statuses, durations and counts.
+- Tests: `src/test/pipeline-timing.test.ts`.
+
 ### Fixed — frozen Bun CI install (`09bfffb`)
 
 - Regenerated `bun.lock` to include the declared `dotenv` dependency and the `vitest` range from `package.json`; pinned GitHub Actions to Bun 1.4.5.

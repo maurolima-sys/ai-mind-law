@@ -9,7 +9,7 @@ import {
   type GenerativeModel,
   type Schema,
 } from "firebase/ai";
-import type { InferencePreference } from "@/lib/types";
+import type { AttemptOutcome, AttemptTrace, InferencePreference } from "@/lib/types";
 import { TENDER_ANALYSIS_RESPONSE_SCHEMA } from "@/lib/services/tenderAnalysisSchema";
 import { loadByokConfig, hashByokConfig, type ByokFirebaseConfig } from "@/lib/byokConfig";
 import type { AiProvider } from "@/lib/preferences";
@@ -44,6 +44,8 @@ const DEVICE_MODEL_INIT_TIMEOUT_CODE = "DEVICE_MODEL_INIT_TIMEOUT";
 const ON_DEVICE_GENERATION_TIMEOUT_CODE = "ON_DEVICE_GENERATION_TIMEOUT";
 
 export const TOTAL_MODEL_ATTEMPTS = RETRY_STEPS.length;
+/** Model label used in attempt traces for Chrome's on-device model. */
+export const ON_DEVICE_ATTEMPT_MODEL = "on-device";
 
 export type OnDeviceTimeoutStage = "initialization" | "generation";
 
@@ -324,6 +326,30 @@ export function geminiModelLabel(modelName: string): string {
   }
 }
 
+/** Classifies a failed attempt for timing traces. Never reads response bodies. */
+export function classifyAttemptError(error: unknown): AttemptOutcome {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error.code === TIMEOUT_ERROR_CODE || error.code === ON_DEVICE_GENERATION_TIMEOUT_CODE)
+  ) {
+    return "timeout";
+  }
+  if (isDailyQuotaExhaustedError(error)) return "quota-exhausted";
+  return getFirebaseAiHttpStatus(error) === undefined ? "error" : "http-error";
+}
+
+function failedAttemptTrace(model: string, error: unknown, startedAt: number): AttemptTrace {
+  const status = getFirebaseAiHttpStatus(error);
+  return {
+    model,
+    outcome: classifyAttemptError(error),
+    ...(status === undefined ? {} : { status }),
+    durationMs: Math.max(0, Date.now() - startedAt),
+  };
+}
+
 export async function generateWithModelFallback<T>(
   preference: InferencePreference,
   generate: (modelName: GeminiModelName, signal?: AbortSignal) => Promise<T>,
@@ -338,10 +364,13 @@ export async function generateWithModelFallback<T>(
       quotaSkip?: boolean;
     }) => void;
     localTimeoutMs?: number;
+    /** Called once per request with its model, outcome and duration (no text). */
+    onAttempt?: (trace: AttemptTrace) => void;
   } = {},
 ): Promise<{ result: T; modelName: GeminiModelName }> {
   if (preference === "local") {
     const controller = new AbortController();
+    const startedAt = Date.now();
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
       const timeout = new Promise<never>((_, reject) => {
@@ -359,7 +388,15 @@ export async function generateWithModelFallback<T>(
         generate(PRIMARY_GEMINI_MODEL, controller.signal),
         timeout,
       ]);
+      options.onAttempt?.({
+        model: ON_DEVICE_ATTEMPT_MODEL,
+        outcome: "success",
+        durationMs: Math.max(0, Date.now() - startedAt),
+      });
       return { result, modelName: PRIMARY_GEMINI_MODEL };
+    } catch (error) {
+      options.onAttempt?.(failedAttemptTrace(ON_DEVICE_ATTEMPT_MODEL, error, startedAt));
+      throw error;
     } finally {
       if (timeoutId) clearTimeout(timeoutId);
     }
@@ -380,6 +417,11 @@ export async function generateWithModelFallback<T>(
     for (const [skippedPos, skippedStep] of RETRY_STEPS.entries()) {
       if (!isDailyQuotaExhaustedModel(skippedStep.modelName)) continue;
       if (nextActiveStep.modelName === skippedStep.modelName) continue;
+      options.onAttempt?.({
+        model: skippedStep.modelName,
+        outcome: "quota-skipped",
+        durationMs: 0,
+      });
       options.onRetry?.({
         modelName: nextActiveStep.modelName,
         status: 429,
@@ -413,6 +455,7 @@ export async function generateWithModelFallback<T>(
     if (timeoutMs <= 0) break;
 
     const controller = new AbortController();
+    const attemptStartedAt = Date.now();
     let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
       const timeout = new Promise<never>((_, reject) => {
@@ -426,9 +469,15 @@ export async function generateWithModelFallback<T>(
         }, timeoutMs);
       });
       const result = await Promise.race([generate(step.modelName, controller.signal), timeout]);
+      options.onAttempt?.({
+        model: step.modelName,
+        outcome: "success",
+        durationMs: Math.max(0, Date.now() - attemptStartedAt),
+      });
       return { result, modelName: step.modelName };
     } catch (error) {
       lastError = error;
+      options.onAttempt?.(failedAttemptTrace(step.modelName, error, attemptStartedAt));
       // Ordem #5 — daily quota 429: not retryable for this model. Mark it and
       // advance to the next model in the chain immediately (no backoff delay).
       if (isDailyQuotaExhaustedError(error)) {
