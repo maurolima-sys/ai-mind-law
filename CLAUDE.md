@@ -27,6 +27,7 @@ bun run preview             # preview the production build
 bun run test                # vitest, one run (jsdom; setup in src/test/setup.ts)
 bun run test:watch          # watch mode
 bunx vitest run src/test/csv.test.ts   # run a single test file
+bun run test:e2e            # Playwright E2E (Chromium + local dev server; Firebase/Gemini calls are mocked in e2e/fixtures.ts)
 bun run lint                # eslint . (CI lints only a targeted file list; full local lint may report pre-existing formatting debt)
 bun run format              # prettier --write .
 ```

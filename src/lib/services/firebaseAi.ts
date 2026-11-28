@@ -264,11 +264,19 @@ export function isInvalidFirebaseAppCheckTokenError(error: unknown): boolean {
 export function isAppCheckThrottledError(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false;
   const candidate = error as { code?: unknown; message?: unknown; cause?: unknown };
-  if (typeof candidate.code === "string" && /appCheck\/throttled/i.test(candidate.code))
+  // A 403 from the App Check exchange ("App attestation failed") makes the
+  // SDK throttle App Check in this browser for up to 24 hours, so it gets the
+  // same user guidance as the throttled error that follows it.
+  if (
+    typeof candidate.code === "string" &&
+    /appCheck\/(throttled|fetch-status-error)/i.test(candidate.code)
+  )
     return true;
   if (
     typeof candidate.message === "string" &&
-    /appCheck.*throttled|Requests throttled due to previous 403/i.test(candidate.message)
+    /appCheck.*throttled|Requests throttled due to previous 403|appCheck\/fetch-status-error|AppCheck: Fetch server returned an HTTP error status/i.test(
+      candidate.message,
+    )
   )
     return true;
   return candidate.cause ? isAppCheckThrottledError(candidate.cause) : false;

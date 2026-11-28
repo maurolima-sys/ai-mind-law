@@ -91,3 +91,8 @@ scripts/budget-analysis.mjs
 
 # Third-party API specifications - reference only, not part of the app
 mistral-openapi.yaml
+
+# Playwright E2E output
+test-results/
+playwright-report/
+/.playwright/
