@@ -53,6 +53,7 @@ import {
 } from "lucide-react";
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -489,18 +490,25 @@ export function PocketMindApp({
   selectedDocumentIdRef.current = selectedDocumentId;
 
   useEffect(() => {
-    // Double rAF ensures scroll runs after the browser has painted the new
-    // screen content. A single setTimeout(0) fires before layout is complete
-    // when navigating to /processing with a ?doc= query param.
-    let id: ReturnType<typeof requestAnimationFrame>;
-    const outer = requestAnimationFrame(() => {
-      id = requestAnimationFrame(() => {
+    // The router's scroll restoration is disabled, but the browser can still
+    // restore a saved scroll position when revisiting an existing history
+    // entry (for example /processing?doc=...). Keep route scroll under app
+    // control so the navigation reset below wins consistently.
+    window.history.scrollRestoration = "manual";
+  }, []);
+
+  useEffect(() => {
+    // Wait for the new route's DOM and layout before resetting scroll. A task
+    // timeout can run before the browser lays out the newly mounted screen.
+    let innerFrame = 0;
+    const outerFrame = requestAnimationFrame(() => {
+      innerFrame = requestAnimationFrame(() => {
         if (typeof window.scrollTo === "function") window.scrollTo({ top: 0 });
       });
     });
     return () => {
-      cancelAnimationFrame(outer);
-      cancelAnimationFrame(id);
+      cancelAnimationFrame(outerFrame);
+      cancelAnimationFrame(innerFrame);
     };
   }, [location.pathname, location.search]);
   // Legacy monitor state kept for ProcessingScreen prop compatibility
@@ -849,6 +857,13 @@ export function PocketMindApp({
       setActiveExcerpt(null);
       setActivePage(1);
       setScreen("processing");
+      // Also reset scroll when the processing location is already current and
+      // its pathname/search dependencies therefore do not trigger the effect.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          if (typeof window.scrollTo === "function") window.scrollTo({ top: 0 });
+        });
+      });
       return;
     }
     if (!workspaceReady || workspaceError) {
@@ -4089,10 +4104,18 @@ export function ProcessingScreen({
 }) {
   const t = useT();
   const cloudConsentRef = useRef<HTMLInputElement>(null);
+  const screenRef = useRef<HTMLDivElement>(null);
   const hasQuestionText = document.pages.some((page) => page.trim());
 
+  // Claim focus on the inert container synchronously (before paint) so the
+  // browser never auto-scrolls to the first focusable child (the confirm
+  // button). useLayoutEffect runs before the browser commits the frame.
+  useLayoutEffect(() => {
+    screenRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
-    <div className="pm-processing-screen">
+    <div ref={screenRef} tabIndex={-1} className="pm-processing-screen" style={{ outline: "none" }}>
       <div className="pm-setup-header">
         <span className="pm-setup-category">{t("processing_setup_badge")}</span>
         <h1>{t("processing_setup_title")}</h1>
