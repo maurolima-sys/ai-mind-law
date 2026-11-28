@@ -50,7 +50,7 @@ describe("Firebase AI retry policy", () => {
 
   it("labels each chain model with its real version", () => {
     expect(geminiModelLabel(PRIMARY_GEMINI_MODEL)).toBe("Gemini 3.8 Flash");
-    expect(geminiModelLabel(SECONDARY_GEMINI_MODEL)).toBe("Gemini 3.6 Flash");
+    expect(geminiModelLabel(SECONDARY_GEMINI_MODEL)).toBe("Gemini 4 Hydrogen");
     expect(geminiModelLabel(TERTIARY_GEMINI_MODEL)).toBe("Gemini 3.5 Flash-Lite");
   });
 
@@ -59,7 +59,7 @@ describe("Firebase AI retry policy", () => {
     const calls: string[] = [];
     expect(GEMINI_MODEL_FALLBACK_CHAIN).toEqual([
       "gemini-3.8-flash",
-      "gemini-3.6-flash",
+      "gemini-4-hydrogen",
       "gemini-3.5-flash-lite",
     ]);
 
@@ -93,7 +93,7 @@ describe("Firebase AI retry policy", () => {
     // The next model is used directly; the primary is not repeated.
     await expect(request).resolves.toMatchObject({ modelName: SECONDARY_GEMINI_MODEL });
     expect(calls[0]).toBe("gemini-3.8-flash");
-    expect(calls[1]).toBe("gemini-3.6-flash");
+    expect(calls[1]).toBe("gemini-4-hydrogen");
   });
 
   it("does not switch models for permanent errors or local-only requests", async () => {

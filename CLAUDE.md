@@ -14,6 +14,7 @@ Browser-based procurement/tender review workspace: extracts text from PDF/DOCX/X
 - `PRODUCT.md` — product context, voice, UX principles.
 - `src/routes/README.md` — file-based routing conventions and the `/evaluation` route guard.
 - `README.md` — full feature/verification notes, incl. the cloud model fallback chain and timeouts.
+- Firebase docs for agents: `https://firebase.google.com/docs/llms.txt` (append `.md.txt` to any Firebase docs URL for Markdown). The project `.mcp.json` also defines the Firebase MCP server (`firebase-tools@15.37.0`, tools limited to core, Remote Config, App Hosting and developer docs); it needs a `firebase_login` by the user before use.
 
 ## Commands
 
@@ -43,7 +44,7 @@ CI also runs `bunx eslint` on an explicit file list in `ci.yml` (between the tes
 - **TanStack Start + TanStack Router (file-based).** Entry points: `src/start.ts` (request/server-function middleware — CSRF must stay on server functions), `src/server.ts` (server entry; never compress response bodies, hosting does it at the edge), `src/router.tsx`, shell `src/routes/__root.tsx` (keep `<Outlet />`). Routes in `src/routes/*.tsx` mostly render `PocketMindApp` with an `initialScreen` prop (e.g. `src/routes/documents.tsx` → `initialScreen="library"`); `src/routeTree.gen.ts` is generated — never edit by hand.
 - **Components:** product screens in `src/components/pocketmind/` (`PocketMindApp.tsx` is the screen switcher: dashboard, library, analysis, compliance, risks, projects, processing, monitor, settings, integrations); generic primitives in `src/components/ui/`.
 - **Logic:** `src/lib/services/`. Naming convention: `*.functions.ts` are TanStack Start **server functions** (server-only; LlamaParse OCR, Firecrawl research, tour narration, document discovery); plain modules are browser code. `localWorkspace.ts` is the IndexedDB layer (database `pocketmind-local-workspace`, version 2) holding documents, analyses, reviews, evidence, projects — local-only, not encrypted, not synced. Shared types in `src/lib/types.ts`; i18n in `src/lib/i18n/` (en/pt/es — translations must not alter evidence or dates); fictional sample in `src/data/sampleTender.ts`.
-- **AI:** `src/lib/services/firebaseAi.ts` — Firebase AI Logic; cloud fallback chain `gemini-3.8-flash` → `gemini-3.6-flash` → `gemini-3.5-flash-lite` (60s per attempt, 180s per section); schemas in `tenderAnalysisSchema.ts` / `evidenceComparisonSchema.ts` (zod). Supabase auth in `src/lib/services/supabase.ts`; the `/evaluation` route is a browser-local workspace gated by the Supabase session (`VITE_ENABLE_EVALUATION_DASHBOARD`, 404 in production by default).
+- **AI:** `src/lib/services/firebaseAi.ts` — Firebase AI Logic; cloud fallback chain `gemini-3.8-flash` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite` (60s per attempt, 180s per section); schemas in `tenderAnalysisSchema.ts` / `evidenceComparisonSchema.ts` (zod). Supabase auth in `src/lib/services/supabase.ts`; the `/evaluation` route is a browser-local workspace gated by the Supabase session (`VITE_ENABLE_EVALUATION_DASHBOARD`, 404 in production by default).
 - **Styling:** `src/styles.css` defines the `--pm-*` tokens + Tailwind 4 (`@theme inline`); components mix tokens with Tailwind utilities. Path alias `@/*` → `src/*`.
 - **Tests:** `src/test/*.test.ts(x)`, vitest with jsdom + `fake-indexeddb`.
 

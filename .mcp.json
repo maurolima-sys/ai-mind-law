@@ -7,6 +7,16 @@
     "llamaparse": {
       "type": "http",
       "url": "https://mcp.llamaindex.ai/mcp"
+    },
+    "firebase": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "firebase-tools@15.37.0",
+        "mcp",
+        "--only",
+        "core,remoteconfig,apphosting,developerknowledge"
+      ]
     }
   }
 }
