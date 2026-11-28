@@ -64,6 +64,8 @@ jobs:
           src/test/tender-analysis.test.ts
           src/test/pipeline-timing.test.ts
           src/test/sticky-fallback-model.test.ts
+          src/lib/services/compliance.ts
+          src/test/compliance-screen.test.tsx
 
       - name: Build application
         run: bun run build

@@ -69,7 +69,6 @@ import {
   buildDemoDocument,
   DEFAULT_COMPLIANCE_ITEMS,
   DEMO_DOC_ID,
-  DEMO_LABEL,
   DEMO_RFP_DOC_ID,
   DEMO_RFP_URL,
   type ComplianceMatrixItem,
@@ -104,6 +103,7 @@ import {
 } from "@/lib/services/inferenceSource";
 import {
   assessmentKeys,
+  categoryKey,
   complianceAssessment,
   evidenceVerification,
   evidenceVerificationKeys,
@@ -2003,7 +2003,10 @@ export function PocketMindApp({
                 </div>
               )}
             </div>
-            <div className="pm-user-pill">
+            <div
+              className="pm-user-pill"
+              title={`${t("sidebar_user_workspace")} — ${t("sidebar_user_session")}`}
+            >
               <div className="pm-avatar pm-avatar--small">PM</div>
               <div className="pm-user-text">
                 <strong>{t("sidebar_user_workspace")}</strong>
@@ -2043,7 +2046,7 @@ export function PocketMindApp({
                 <Sparkles size={17} />
                 <div>
                   <strong>{t("demo_banner_title")}</strong>
-                  <span>{DEMO_LABEL}</span>
+                  <span>{t("demo_banner_label")}</span>
                 </div>
                 <button
                   type="button"
@@ -3497,7 +3500,12 @@ function SourceEvidencePanel({
               {selectedRequirement.description.length > 60 ? "..." : ""}
             </span>
             <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
-              <Badge tone="purple">{selectedRequirement.category}</Badge>
+              <Badge tone="purple">
+                {(() => {
+                  const key = categoryKey(selectedRequirement.category);
+                  return key ? t(key) : selectedRequirement.category;
+                })()}
+              </Badge>
               {selectedRequirement.evidence.page && (
                 <Badge tone="blue">
                   {t("evidence_page_badge", { page: selectedRequirement.evidence.page })}
@@ -3690,46 +3698,50 @@ export function ComplianceScreen({
 }) {
   const t = useT();
   const isMobile = useIsMobile();
+  // Desktop shows evidence as a side column; phones open it as a dialog only
+  // after the reviewer picks a requirement.
   const [evidenceOpen, setEvidenceOpen] = useState(true);
-  const reopenEvidenceRef = useRef<HTMLButtonElement>(null);
-  const evidenceWasDialog = useRef(false);
+  const [evidenceDialogOpen, setEvidenceDialogOpen] = useState(false);
+  const evidenceTriggerRef = useRef<HTMLElement | null>(null);
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const requirements = analysis?.requirements ?? [];
+  const categoryLabel = (category: string) => {
+    const key = categoryKey(category);
+    return key ? t(key) : category;
+  };
   const filteredRequirements = requirements.filter((requirement) => {
     const review = humanReviewStatus(reviews[requirement.id]);
     const matchesCategory = categoryFilter === "all" || requirement.category === categoryFilter;
     const matchesStatus = statusFilter === "all" || review === statusFilter;
     const matchesSearch =
       !search ||
-      [requirement.description, requirement.category, requirement.evidence.excerpt ?? ""].some(
-        (value) => value.toLowerCase().includes(search.toLowerCase()),
-      );
+      [
+        requirement.description,
+        requirement.category,
+        categoryLabel(requirement.category),
+        requirement.evidence.excerpt ?? "",
+      ].some((value) => value.toLowerCase().includes(search.toLowerCase()));
     return matchesCategory && matchesStatus && matchesSearch;
   });
 
-  useEffect(() => {
-    if (evidenceOpen || !evidenceWasDialog.current) return;
-    evidenceWasDialog.current = false;
-    reopenEvidenceRef.current?.focus();
-  }, [evidenceOpen]);
+  const showEvidenceDialog = isMobile && evidenceDialogOpen;
 
   useEffect(() => {
-    if (!isMobile || !evidenceOpen) return;
+    if (!showEvidenceDialog) return;
     const app = window.document.querySelector(".pm-app");
+    const trigger = evidenceTriggerRef.current;
     if (app instanceof HTMLElement) app.inert = true;
     function onKey(event: globalThis.KeyboardEvent) {
-      if (event.key === "Escape") {
-        evidenceWasDialog.current = true;
-        setEvidenceOpen(false);
-      }
+      if (event.key === "Escape") setEvidenceDialogOpen(false);
     }
     window.document.addEventListener("keydown", onKey);
     return () => {
       if (app instanceof HTMLElement) app.inert = false;
       window.document.removeEventListener("keydown", onKey);
+      trigger?.focus();
     };
-  }, [evidenceOpen, isMobile]);
+  }, [showEvidenceDialog]);
 
   if (!analysis) return <EmptyAnalysis onOpenProcessing={onOpenProcessing} />;
 
@@ -3739,14 +3751,19 @@ export function ComplianceScreen({
   ).length;
   const showEvidenceColumn = evidenceOpen && !isMobile;
 
-  function selectRequirement(id: string) {
+  function selectRequirement(id: string, trigger?: HTMLElement) {
     onSelectRequirement(id);
-    if (isMobile) setEvidenceOpen(true);
+    if (isMobile) {
+      evidenceTriggerRef.current = trigger ?? null;
+      setEvidenceDialogOpen(true);
+    } else {
+      setEvidenceOpen(true);
+    }
   }
 
   function closeEvidence() {
-    evidenceWasDialog.current = isMobile;
-    setEvidenceOpen(false);
+    if (isMobile) setEvidenceDialogOpen(false);
+    else setEvidenceOpen(false);
   }
 
   const evidencePanel = (
@@ -3768,9 +3785,7 @@ export function ComplianceScreen({
           <ClipboardCheck size={15} />
           <span>{t("compliance_col_requirement")}</span>
           <span style={{ color: "var(--pm-soft)" }}>·</span>
-          <span>
-            {requirements.length} {t("compliance_summary_reqs", { count: requirements.length })}
-          </span>
+          <span>{t("compliance_summary_reqs", { count: requirements.length })}</span>
         </div>
         <div className="pm-compliance-sub-right">
           <span className="pm-pill-in-review">
@@ -3784,7 +3799,9 @@ export function ComplianceScreen({
         </div>
       </div>
 
-      {analysis.mode === "demo" && (
+      {/* A demo document already shows the app-level sample banner; repeat the
+          notice here only for demo-mode results on a non-demo document. */}
+      {analysis.mode === "demo" && document.source !== "demo" && (
         <div className="pm-inline-warning">
           <Sparkles size={16} />
           <span>{t("compliance_demo_inline")}</span>
@@ -3804,7 +3821,7 @@ export function ComplianceScreen({
             <option value="all">{t("compliance_all_categories")}</option>
             {CATEGORIES.map((cat) => (
               <option key={cat} value={cat}>
-                {cat}
+                {categoryLabel(cat)}
               </option>
             ))}
           </select>
@@ -3834,8 +3851,7 @@ export function ComplianceScreen({
         <section className="pm-panel pm-matrix-panel">
           <div className="pm-matrix-summary">
             <span>
-              <strong>{requirements.length}</strong>{" "}
-              {t("compliance_summary_reqs", { count: requirements.length })}
+              <strong>{requirements.length}</strong> {t("compliance_summary_reqs_unit")}
             </span>
             <span>
               <strong>{verifiedCount}</strong> {t("compliance_summary_verified")}
@@ -3854,19 +3870,21 @@ export function ComplianceScreen({
               <table className="pm-table pm-matrix-table">
                 <thead>
                   <tr>
-                    <th>{t("compliance_col_requirement")}</th>
-                    <th>{t("compliance_col_category")}</th>
-                    <th>{t("compliance_col_mandatory")}</th>
-                    <th>{t("compliance_col_evidence_verification")}</th>
-                    <th>{t("compliance_col_page")}</th>
-                    <th>{t("compliance_col_assessment")}</th>
-                    <th>{t("compliance_col_review_status")}</th>
+                    <th className="pm-matrix-col-requirement">{t("compliance_col_requirement")}</th>
+                    <th className="pm-matrix-col-category">{t("compliance_col_category")}</th>
+                    <th className="pm-matrix-col-evidence">{t("compliance_col_evidence")}</th>
+                    <th className="pm-matrix-col-review">{t("compliance_col_review")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filteredRequirements.map((req) => {
                     const review = reviews[req.id];
                     const verification = evidenceVerification(req.evidence, document);
+                    const sourceLabel =
+                      req.evidence.sourceLocation ??
+                      (req.evidence.page
+                        ? t("compliance_source_link", { page: req.evidence.page })
+                        : null);
                     return (
                       <tr
                         key={req.id}
@@ -3876,90 +3894,112 @@ export function ComplianceScreen({
                           <button
                             className="pm-requirement-select"
                             type="button"
-                            onClick={() => selectRequirement(req.id)}
+                            onClick={(e) => selectRequirement(req.id, e.currentTarget)}
                           >
                             {req.description}
                           </button>
                         </td>
                         <td>
-                          <Badge tone="purple">{req.category}</Badge>
-                        </td>
-                        <td>
-                          <Badge tone={req.mandatory ? "red" : "neutral"}>
-                            {req.mandatory
-                              ? t("compliance_mandatory_yes")
-                              : t("compliance_mandatory_no")}
-                          </Badge>
-                        </td>
-                        <td>
-                          <span
-                            className={
-                              verification === "verified"
-                                ? "pm-verified-text"
-                                : "pm-unverified-text"
-                            }
-                          >
-                            {t(evidenceVerificationKeys[verification])}
-                          </span>
-                        </td>
-                        <td>{req.evidence.sourceLocation ?? req.evidence.page ?? "—"}</td>
-                        <td>
-                          <label className="pm-status-select">
-                            <span className="sr-only">
-                              {t("compliance_assessment_sr", { description: req.description })}
-                            </span>
-                            <select
-                              value={complianceAssessment(review)}
-                              onChange={(e) => {
-                                const value = e.currentTarget.value;
-                                if (
-                                  value === "not-assessed" ||
-                                  value === "compliant" ||
-                                  value === "partially-compliant" ||
-                                  value === "non-compliant"
-                                ) {
-                                  onUpdateReview(req.id, { assessment: value });
-                                }
-                              }}
+                          <div className="pm-matrix-cell-stack">
+                            <Badge tone="purple">{categoryLabel(req.category)}</Badge>
+                            <span
+                              className={
+                                req.mandatory ? "pm-matrix-mandatory" : "pm-matrix-optional"
+                              }
                             >
-                              {Object.entries(assessmentKeys).map(([value, key]) => (
-                                <option key={value} value={value}>
-                                  {t(key)}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronDown size={14} />
-                          </label>
+                              {req.mandatory
+                                ? t("compliance_mandatory_badge")
+                                : t("compliance_optional_badge")}
+                            </span>
+                          </div>
                         </td>
                         <td>
-                          <label className="pm-status-select">
-                            <span className="sr-only">
-                              {t("review_status_sr", { description: req.description })}
-                            </span>
-                            <select
-                              value={humanReviewStatus(review)}
-                              onChange={(e) => {
-                                const value = e.currentTarget.value;
-                                if (
-                                  value === "pending" ||
-                                  value === "reviewed" ||
-                                  value === "approved"
-                                ) {
-                                  onUpdateReview(req.id, { humanReview: value });
-                                }
-                              }}
+                          <div className="pm-matrix-cell-stack">
+                            <span
+                              className={
+                                verification === "verified"
+                                  ? "pm-verified-text"
+                                  : "pm-unverified-text"
+                              }
                             >
-                              {Object.entries(humanReviewKeys).map(([value, key]) => (
-                                <option key={value} value={value}>
-                                  {t(key)}
-                                </option>
-                              ))}
-                            </select>
-                            <ChevronDown size={14} />
-                          </label>
-                          {review?.status === "unclear" && (
-                            <small>{t("compliance_legacy_unclear")}</small>
-                          )}
+                              {t(evidenceVerificationKeys[verification])}
+                            </span>
+                            {sourceLabel ? (
+                              <button
+                                className="pm-matrix-source-link"
+                                type="button"
+                                aria-label={`${t("compliance_source_link_aria", {
+                                  description: req.description,
+                                })} (${sourceLabel})`}
+                                onClick={(e) => selectRequirement(req.id, e.currentTarget)}
+                              >
+                                <FileText size={12} aria-hidden="true" />
+                                {sourceLabel}
+                              </button>
+                            ) : (
+                              <span className="pm-matrix-optional">
+                                {t("compliance_no_source")}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td>
+                          <div className="pm-matrix-cell-stack pm-matrix-review-stack">
+                            <label className="pm-status-select">
+                              <span className="sr-only">
+                                {t("compliance_assessment_sr", { description: req.description })}
+                              </span>
+                              <select
+                                value={complianceAssessment(review)}
+                                onChange={(e) => {
+                                  const value = e.currentTarget.value;
+                                  if (
+                                    value === "not-assessed" ||
+                                    value === "compliant" ||
+                                    value === "partially-compliant" ||
+                                    value === "non-compliant"
+                                  ) {
+                                    onUpdateReview(req.id, { assessment: value });
+                                  }
+                                }}
+                              >
+                                {Object.entries(assessmentKeys).map(([value, key]) => (
+                                  <option key={value} value={value}>
+                                    {t(key)}
+                                  </option>
+                                ))}
+                              </select>
+                              <ChevronDown size={14} />
+                            </label>
+                            <label className="pm-status-select">
+                              <span className="sr-only">
+                                {t("review_status_sr", { description: req.description })}
+                              </span>
+                              <select
+                                value={humanReviewStatus(review)}
+                                onChange={(e) => {
+                                  const value = e.currentTarget.value;
+                                  if (
+                                    value === "pending" ||
+                                    value === "reviewed" ||
+                                    value === "approved"
+                                  ) {
+                                    onUpdateReview(req.id, { humanReview: value });
+                                  }
+                                }}
+                              >
+                                {Object.entries(humanReviewKeys).map(([value, key]) => (
+                                  <option key={value} value={value}>
+                                    {t(key)}
+                                  </option>
+                                ))}
+                              </select>
+                              <ChevronDown size={14} />
+                            </label>
+                            {review?.status === "unclear" && (
+                              <small>{t("compliance_legacy_unclear")}</small>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -3997,7 +4037,7 @@ export function ComplianceScreen({
                   {selectedRequirement.description.length > 60 ? "…" : ""}
                 </span>
                 <div style={{ display: "flex", gap: "6px", flexShrink: 0 }}>
-                  <Badge tone="purple">{selectedRequirement.category}</Badge>
+                  <Badge tone="purple">{categoryLabel(selectedRequirement.category)}</Badge>
                   {selectedRequirement.evidence.page && (
                     <Badge tone="blue">
                       {t("evidence_page_badge", { page: selectedRequirement.evidence.page })}
@@ -4051,6 +4091,8 @@ export function ComplianceScreen({
           )}
         </aside>
       </div>
+      {/* Portalled outside .pm-app, which is inert while the dialog is open. */}
+      {showEvidenceDialog && createPortal(evidencePanel, window.document.body)}
     </div>
   );
 }

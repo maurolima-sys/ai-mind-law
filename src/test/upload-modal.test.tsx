@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { GuidePointer } from "@/components/pocketmind/GuidePointer";
+import { GuidePointer, guideHintPlacement } from "@/components/pocketmind/GuidePointer";
 import { UploadDocumentModal } from "@/components/pocketmind/UploadDocumentModal";
 import { LocaleProvider } from "@/lib/i18n";
 
@@ -106,5 +106,35 @@ describe("GuidePointer", () => {
     );
 
     expect(document.querySelector(".pm-guide-layer")).toBeNull();
+  });
+
+  it("moves the hint beside a target near the top edge so it does not cover it", async () => {
+    const target = renderWithTarget("side");
+    vi.spyOn(target, "getBoundingClientRect").mockReturnValue({
+      left: 900,
+      top: 64,
+      width: 200,
+      height: 40,
+      right: 1100,
+      bottom: 104,
+      x: 900,
+      y: 64,
+      toJSON: () => ({}),
+    } as DOMRect);
+    render(
+      <LocaleProvider>
+        <GuidePointer targetSelector="[data-guide='side']" />
+      </LocaleProvider>,
+    );
+    await vi.waitFor(() => {
+      expect(document.querySelector(".pm-guide-side-hint")).not.toBeNull();
+    });
+    expect(document.querySelector(".pm-guide-cursor .pm-guide-cursor-hint")).toBeNull();
+  });
+
+  it("picks the hint placement from the target position", () => {
+    expect(guideHintPlacement({ left: 900, top: 300 })).toBe("above");
+    expect(guideHintPlacement({ left: 900, top: 40 })).toBe("left");
+    expect(guideHintPlacement({ left: 20, top: 40 })).toBe("below");
   });
 });

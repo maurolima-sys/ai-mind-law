@@ -67,12 +67,14 @@ export function GuidePointer({
 
   if (!rect) return null;
 
-  // Anchor the cursor icon at the bottom-right corner of the target; when the
-  // target is close to the top edge flip the hint label below the cursor.
+  // Anchor the cursor icon at the bottom-right corner of the target. The hint
+  // label sits above it; near the top edge it moves beside the target (left)
+  // so it does not cover the target or the content right under it.
   const cursorLeft = rect.left + rect.width - 10;
   const cursorTop = rect.top + rect.height - 10;
-  const hintBelow = rect.top < 96;
-  const cursorClass = `pm-guide-cursor${hintBelow ? " is-hint-below" : ""}`;
+  const placement = guideHintPlacement(rect);
+  const cursorClass = `pm-guide-cursor${placement === "below" ? " is-hint-below" : ""}`;
+  const hint = <span className="pm-guide-cursor-hint">{t("guide_next_step")}</span>;
 
   const content = (
     <div className="pm-guide-layer" aria-hidden="true">
@@ -87,12 +89,35 @@ export function GuidePointer({
       />
       <div className={cursorClass} style={{ left: cursorLeft, top: cursorTop }}>
         <MousePointerClick size={24} strokeWidth={2} />
-        <span className="pm-guide-cursor-hint">{t("guide_next_step")}</span>
+        {placement === "left" ? null : hint}
       </div>
+      {placement === "left" && (
+        <div
+          className="pm-guide-side-hint"
+          style={{ left: rect.left - 14, top: rect.top + rect.height / 2 }}
+        >
+          {hint}
+        </div>
+      )}
     </div>
   );
 
   return renderInPortal ? createPortal(content, window.document.body) : content;
+}
+
+export type GuideHintPlacement = "above" | "below" | "left";
+
+/** Room the hint label needs beside a target before it can sit on its left. */
+const SIDE_HINT_ROOM = 180;
+
+/**
+ * Where the "next step" hint goes. Above the cursor by default; when the
+ * target is near the top edge, beside it on the left if there is room,
+ * otherwise below the cursor.
+ */
+export function guideHintPlacement(rect: Pick<GuideRect, "left" | "top">): GuideHintPlacement {
+  if (rect.top >= 96) return "above";
+  return rect.left >= SIDE_HINT_ROOM ? "left" : "below";
 }
 
 interface GuideRect {
