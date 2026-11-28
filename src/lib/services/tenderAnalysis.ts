@@ -552,6 +552,9 @@ export async function analyzeTender(
   // Persists across iterations: once on-device fails and cloud fallback is
   // triggered, all subsequent sections must also use cloud-sized chunks.
   let forcedCloudFallback = preference === "hybrid" && !deviceModelReady;
+  // The cloud model that last answered. Later sections start the fallback
+  // chain there instead of re-paying for models that already failed (G2).
+  let preferredCloudModel: GeminiModelName | undefined;
   for (let index = 0; index < chunks.length; index++) {
     const chunk = chunks[index];
     if (!chunk) throw new Error(`Missing analysis section ${index + 1}`);
@@ -668,7 +671,10 @@ export async function analyzeTender(
       options.onEvent?.({ type: "response", source });
       onInference(source);
       sources.add(source);
-      if (source === "IN_CLOUD") cloudModelNames.add(modelName);
+      if (source === "IN_CLOUD") {
+        cloudModelNames.add(modelName);
+        preferredCloudModel = modelName;
+      }
       if (preference === "hybrid" && source === "IN_CLOUD") {
         onProgress({
           phase: "analyzing",
@@ -695,6 +701,7 @@ export async function analyzeTender(
     try {
       const generated = await generateWithModelFallback(firstPassPreference, generateSection, {
         ...fallbackOptions,
+        ...(preferredCloudModel ? { firstModel: preferredCloudModel } : {}),
         // In hybrid mode the on-device pass has a shorter budget so a slow
         // or failing local model hands off to cloud without a 3-minute wait.
         ...(preference === "hybrid" && firstPassPreference === "local"
@@ -778,11 +785,10 @@ export async function analyzeTender(
           : "The request failed; retrying this section with Cloud AI under the hybrid policy.",
       });
       try {
-        const generated = await generateWithModelFallback(
-          "cloud",
-          generateSection,
-          fallbackOptions,
-        );
+        const generated = await generateWithModelFallback("cloud", generateSection, {
+          ...fallbackOptions,
+          ...(preferredCloudModel ? { firstModel: preferredCloudModel } : {}),
+        });
         recordResponse(generated);
       } catch (cloudError) {
         sectionError = cloudError instanceof Error ? cloudError.message : String(cloudError);

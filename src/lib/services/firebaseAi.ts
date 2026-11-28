@@ -366,6 +366,12 @@ export async function generateWithModelFallback<T>(
     localTimeoutMs?: number;
     /** Called once per request with its model, outcome and duration (no text). */
     onAttempt?: (trace: AttemptTrace) => void;
+    /**
+     * Cloud only: start the chain at this model and skip the ones before it.
+     * Lets a multi-section analysis stop re-paying for a model that already
+     * failed in an earlier section.
+     */
+    firstModel?: GeminiModelName;
   } = {},
 ): Promise<{ result: T; modelName: GeminiModelName }> {
   if (preference === "local") {
@@ -410,8 +416,15 @@ export async function generateWithModelFallback<T>(
   // request and without the backoff delay. If every model is marked, the chain
   // still gives the primary a single fresh attempt — the quota may have
   // reset. Chain order and attempt timeouts are unchanged.
-  const activeSteps = RETRY_STEPS.filter((step) => !isDailyQuotaExhaustedModel(step.modelName));
-  const chain = activeSteps.length > 0 ? activeSteps : [RETRY_STEPS[0]];
+  const firstIndex = Math.max(
+    0,
+    RETRY_STEPS.findIndex((step) => step.modelName === options.firstModel),
+  );
+  // Earlier models stay at the end of the chain as a last resort, so a
+  // remembered model that starts failing can still fall back.
+  const startSteps = [...RETRY_STEPS.slice(firstIndex), ...RETRY_STEPS.slice(0, firstIndex)];
+  const activeSteps = startSteps.filter((step) => !isDailyQuotaExhaustedModel(step.modelName));
+  const chain = activeSteps.length > 0 ? activeSteps : [startSteps[0] ?? RETRY_STEPS[0]];
   const nextActiveStep = activeSteps[0];
   if (nextActiveStep) {
     for (const [skippedPos, skippedStep] of RETRY_STEPS.entries()) {
