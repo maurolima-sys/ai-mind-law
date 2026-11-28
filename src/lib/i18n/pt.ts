@@ -515,7 +515,8 @@ export const pt: Translations = {
   ocr_analyze_extracted: "Analisar o texto disponível neste browser",
   ocr_checking: "A verificar se o OCR externo está ativado...",
   ocr_disabled_title: "O OCR externo não está ativado.",
-  ocr_disabled_desc: "Ligue o conector da Plataforma LlamaParse a este projeto no Lovable.",
+  ocr_disabled_desc:
+    "Defina LLAMACLOUD_API_KEY no ambiente do servidor desta implantação para o ativar.",
   ocr_check_again: "Verificar novamente",
   ocr_error: "Não foi possível verificar a disponibilidade do conector.",
   ocr_retry: "Tentar novamente",

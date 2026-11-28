@@ -79,7 +79,7 @@ See `docs/ENGINEERING.md` for the full protocol. The non-negotiable rules:
 
 ## Privacy / logging
 
-- LlamaParse OCR runs only through the server function and Lovable connector, after explicit per-document consent — never call the provider from browser code.
+- LlamaParse OCR runs through the server function with `LLAMACLOUD_API_KEY` available only in the server environment, after explicit per-document consent. Follow the OCR boundary and logging rules in `AGENTS.md`.
 - Never log document text, credentials, or extracted content — only code, step, and inference source.
 
 ## Design (see DESIGN.md for the full spec)

@@ -33,4 +33,4 @@ use the editor.
 
 ## External OCR
 
-- LlamaParse OCR must run only through the server function and Lovable connector, after separate explicit consent for the specific document. Never call the provider directly from browser code or log document text or credentials.
+- LlamaParse OCR must run through `src/lib/services/ocr.functions.ts` after separate explicit consent for the specific document. The server function reads `LLAMACLOUD_API_KEY` from the server environment; keep the key out of browser code and repository files. Never call LlamaParse from browser code; every OCR request goes through the server function. Never log credentials or document text.

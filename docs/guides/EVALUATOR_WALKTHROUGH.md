@@ -58,7 +58,7 @@ Select the default mode in **Settings**, then navigate to **Processing**:
 - Sends extracted text to Gemini via Firebase AI Logic.
 - Requires explicit consent checkbox — cloud processing is never silent.
 - Badge after analysis: **cloud** or **cloud-fallback**.
-- Model fallback chain: `gemini-3.8-flash` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite`, after retryable errors or timeouts, with one bounded attempt per model. Cloud attempts are limited to 60 seconds each and a 180-second total budget per section. Local generation has a 180-second per-section timeout; oversized local inputs are split and retried before cloud fallback. The 2026-11-20 production test observed `gemini-3.8-flash` HTTP 500 followed by `gemini-3.5-flash` HTTP 200 (current primary remains `gemini-3.8-flash`). When a model returns a daily-quota 429, the app marks it exhausted for the session and skips it on subsequent sections without delay.
+- Model fallback chain: `gemini-3.8-flash` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite`, after retryable errors or timeouts, with one bounded attempt per model. Cloud attempts are limited to 60 seconds each and a 180-second total budget per section, and later sections start at the model that last answered. On-device-only generation has a 180-second per-section timeout; in hybrid mode the on-device first pass has 45 seconds before cloud fallback. Oversized local inputs are split and retried before cloud fallback. The 2026-11-20 production test observed `gemini-3.8-flash` HTTP 500 followed by `gemini-3.5-flash` HTTP 200 (current primary remains `gemini-3.8-flash`). When a model returns a daily-quota 429, the app marks it exhausted for the session and skips it on subsequent sections without delay.
 
 ### On-device only
 
@@ -146,7 +146,7 @@ src/lib/services/
 
 Key implementation details:
 
-- `generateWithModelFallback()` — retry with exponential backoff; timeout errors advance the model chain.
+- `generateWithModelFallback()` — one bounded attempt per model, with a fixed wait before each fallback model (3 s, then 6 s, plus random jitter); timeouts and retryable HTTP errors advance the chain, and an optional `firstModel` lets later sections start at the model that last answered.
 - `TENDER_ANALYSIS_RESPONSE_SCHEMA` — Firebase `Schema` object passed as `responseSchema` for cloud calls, constraining the model output before it reaches Zod validation.
 - `parseTenderResponse()` — Zod `.safeParse()` with field-path error reporting (e.g. `requirements[0].excerpt`).
 - On-device path: no `responseConstraint` (Chrome Prompt API does not support it); Zod coerces numeric `quantity`/`unit` fields to string.
@@ -166,7 +166,7 @@ The submission is honest about its current state:
 | App Check in production                                                | On 2026-11-20, `exchangeRecaptchaEnterpriseToken` and the successful fallback `generateContent` both returned HTTP 200. Console enforcement and configuration were not independently inspected.                                                                                                                                                                                                                                                                                                            |
 | Responsive layout with PT/ES longer strings on small screens           | Not yet validated                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 
-The **Cloud response received this session · connection not guaranteed** status confirms that a cloud response arrived in that session. A successful structured-output analysis (findings displayed) confirms validation passed. Successful exports created after commit `5cac563` may include an `executionReport`, but it is not a complete audit trail: failed or split attempts can be omitted, and consent is not recorded. The 2026-11-21 hybrid JSON predates that instrumentation.
+The **Cloud response received this session · connection not guaranteed** status confirms that a cloud response arrived in that session. A successful structured-output analysis (findings displayed) confirms validation passed. Successful exports created after commit `5cac563` may include an `executionReport`. Since PR #10, each section's `attemptLog` lists every model request (model, outcome, HTTP status, duration), and `stages` records extraction, OCR, model-initialization and evidence-verification timings. It is still not a complete audit trail: attempts made before an oversized on-device input is split are dropped, the report is not returned when analysis fails, and consent is not recorded. The 2026-11-21 hybrid JSON predates that instrumentation.
 
 ---
 
@@ -184,7 +184,7 @@ npm run dev
 Open in desktop Chrome. Register the App Check debug token (printed in the browser console) in Firebase Console → App Check → Debug tokens.
 
 ```sh
-npm test       # 214 tests (38 files)
+npm test       # 217 tests (39 files)
 npm run lint
 npm run build
 ```
@@ -205,6 +205,6 @@ CI runs automatically on every push via `.github/workflows/ci.yml`.
 | Hosted demo                                            | ✅ https://ai-mind-law.vercel.app/                                                                                                                                                |
 | Demo video (YouTube, ≤ 3 min, English)                 | ⏳ To be submitted                                                                                                                                                                |
 | Built / significantly updated during submission period | ✅ See commit history from `ab25e1a` onward                                                                                                                                       |
-| No production secrets in repository                    | ✅ `.env` is gitignored; no keys committed                                                                                                                                        |
+| No production secrets in repository                    | ✅ Only the public Firebase web config (API key, project/app IDs, reCAPTCHA site key) is committed in `.env`; server keys, OAuth secrets and App Check debug tokens are not        |
 
 ---

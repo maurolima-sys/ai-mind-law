@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — OCR setup message pointed to a Lovable connector
+
+- When external OCR is not configured, the app told users to "link the LlamaParse Platform connector … in Lovable". The OCR server function reads `LLAMACLOUD_API_KEY` from the server environment and uses no connector. The message now says to set `LLAMACLOUD_API_KEY` (en/pt/es), and the user guide quotes it. STATUS.md and the evaluator walkthrough now give the new test count (217 tests, 39 files).
+- `AGENTS.md` and `CLAUDE.md`: the OCR rule now matches the code (server function reading `LLAMACLOUD_API_KEY`, per-document consent) instead of requiring a Lovable connector, and keeps the ban on calling LlamaParse from browser code.
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: the secrets row now states that `.env` holds the public Firebase web config (it said `.env` was gitignored, which is false); hybrid on-device pass of 45 s; fixed fallback waits (3 s, 6 s plus jitter) instead of "exponential backoff"; execution-report limits updated for `attemptLog` and `stages`.
+- Tests: `src/test/ocr-setup-message.test.ts`.
+
 ### Changed — guides aligned with the code (drift report)
 
 - `docs/guides/POCKETMIND_USER_GUIDE.md`: the hybrid on-device pass is 45 s (180 s only in on-device-only mode), the cloud chain is Gemini 3.8 Flash → Gemini 4 Hydrogen → Gemini 3.5 Flash-Lite with 60 s attempts and a 180 s section budget, and later sections start at the model that answered. The compliance matrix is described with its four columns, the separate assessment and review (Pending / Reviewed / Approved), how old Satisfied/Unclear rows carry over, local IndexedDB persistence (not "session only"), and the current CSV columns and subtitle.
