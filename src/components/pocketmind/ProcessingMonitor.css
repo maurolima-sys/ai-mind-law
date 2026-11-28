@@ -233,6 +233,16 @@
 .pm-monitor-results strong {
   color: #fff;
 }
+.pm-monitor-error {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid color-mix(in srgb, var(--pm-red) 55%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pm-red) 18%, transparent);
+  color: var(--pm-red-pale);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
 .pm-monitor-actions {
   margin-top: 1.25rem;
   display: flex;

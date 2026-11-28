@@ -677,8 +677,13 @@ export function PocketMindApp({
     appendRunEvent(documentId, event);
   }
 
-  function setMonitorStatus(documentId: string, status: MonitorState["status"], result?: Analysis) {
-    setAnalysisRunStatus(documentId, status, result);
+  function setMonitorStatus(
+    documentId: string,
+    status: MonitorState["status"],
+    result?: Analysis,
+    errorMessage?: string,
+  ) {
+    setAnalysisRunStatus(documentId, status, result, errorMessage);
   }
   const analysis = selectedDocument?.analysis;
   const firebaseConfigured = isFirebaseConfigured();
@@ -1459,26 +1464,21 @@ export function PocketMindApp({
     recordActivity("analysis-completed", selectedDocument.id);
   }
 
-  function reportAnalysisError(error: unknown, prefix: string) {
+  /** Returns the user-facing message so the processing monitor can show it too. */
+  function reportAnalysisError(error: unknown, prefix: string): string {
     const timeoutStage = processingChoice === "local" ? getOnDeviceTimeoutStage(error) : undefined;
-    if (timeoutStage === "initialization") {
-      setErrorMessage(t("on_device_init_timeout_error"));
-      return;
-    }
-    if (timeoutStage === "generation") {
-      setErrorMessage(t("on_device_generation_timeout_error"));
-      return;
-    }
-    if (isAppCheckThrottledError(error)) {
-      setErrorMessage(t("firebase_app_check_throttled_error"));
-      return;
-    }
-    if (isInvalidFirebaseAppCheckTokenError(error)) {
-      setErrorMessage(t("firebase_app_check_token_error"));
-      return;
-    }
-    const detail = error instanceof Error ? error.message : "An unexpected error occurred.";
-    setErrorMessage(`${prefix} ${detail}`);
+    const message =
+      timeoutStage === "initialization"
+        ? t("on_device_init_timeout_error")
+        : timeoutStage === "generation"
+          ? t("on_device_generation_timeout_error")
+          : isAppCheckThrottledError(error)
+            ? t("firebase_app_check_throttled_error")
+            : isInvalidFirebaseAppCheckTokenError(error)
+              ? t("firebase_app_check_token_error")
+              : `${prefix} ${error instanceof Error ? error.message : "An unexpected error occurred."}`;
+    setErrorMessage(message);
+    return message;
   }
 
   async function runAnalysis() {
@@ -1598,8 +1598,12 @@ export function PocketMindApp({
         stageTimings,
       );
     } catch (error) {
-      setMonitorStatus(selectedDocument.id, "failed");
-      reportAnalysisError(error, "Analysis could not be completed.");
+      setMonitorStatus(
+        selectedDocument.id,
+        "failed",
+        undefined,
+        reportAnalysisError(error, "Analysis could not be completed."),
+      );
     } finally {
       setIsAnalyzing(false);
     }
@@ -1630,8 +1634,12 @@ export function PocketMindApp({
       const sourceLocations = pages.map((_, index) => `Page ${index + 1}`);
       await analyzePages(pages, "pdfjs", true, sourceLocations);
     } catch (error) {
-      setMonitorStatus(selectedDocument.id, "failed");
-      reportAnalysisError(error, "Analysis could not be completed.");
+      setMonitorStatus(
+        selectedDocument.id,
+        "failed",
+        undefined,
+        reportAnalysisError(error, "Analysis could not be completed."),
+      );
     } finally {
       setIsAnalyzing(false);
     }
@@ -1719,8 +1727,12 @@ export function PocketMindApp({
         ocrMs,
       });
     } catch (error) {
-      setMonitorStatus(selectedDocument.id, "failed");
-      reportAnalysisError(error, "External text extraction could not be completed.");
+      setMonitorStatus(
+        selectedDocument.id,
+        "failed",
+        undefined,
+        reportAnalysisError(error, "External text extraction could not be completed."),
+      );
     } finally {
       setIsAnalyzing(false);
     }

@@ -48,7 +48,7 @@ type ProgressUpdate = {
 };
 
 export type AnalysisProgressEvent =
-  | { type: "initializing" }
+  | { type: "initializing"; mode?: InferencePreference }
   | { type: "model-download"; percent: number }
   | { type: "model-ready" }
   | { type: "model-unavailable" }
@@ -462,7 +462,7 @@ export async function analyzeTender(
     );
   }
 
-  options.onEvent?.({ type: "initializing" });
+  options.onEvent?.({ type: "initializing", mode: preference });
   // Hybrid is explicitly on-device first. Use an on-device-only model for that
   // pass so Firebase's PREFER_ON_DEVICE cloud fallback cannot duplicate the
   // application-managed cloud fallback below.
