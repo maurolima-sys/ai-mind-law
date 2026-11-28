@@ -60,6 +60,8 @@
   monitor_cancel_dismiss: "Keep running",
   monitor_cancelled_message: "Analysis was cancelled.",
   monitor_back_to_processing: "Back to Processing",
+  monitor_local_split:
+    "Section {{section}} took too long on this device; retrying it as two smaller sections on this device ({{newTotal}} total). Nothing is sent to the cloud.",
   monitor_engine_label: "Inference engine",
   monitor_engine_on_device: "On-device",
   monitor_engine_cloud: "Cloud",
