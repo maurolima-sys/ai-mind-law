@@ -36,6 +36,9 @@ export default defineConfig({
           command: `bun run dev -- --port ${PORT} --strictPort`,
           url: BASE_URL,
           reuseExistingServer: !process.env["CI"],
+          // Match CI and real visitors: never use a local App Check debug
+          // token, so App Check goes through the (stubbed) reCAPTCHA provider.
+          env: { FIREBASE_APPCHECK_DEBUG_TOKEN: "", VITE_FIREBASE_APPCHECK_DEBUG_TOKEN: "" },
           timeout: 120_000,
         },
       }),

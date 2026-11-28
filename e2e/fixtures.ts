@@ -49,16 +49,27 @@ const geminiResponse = (text: string) => ({
 
 /** A minimal grecaptcha.enterprise that App Check's provider accepts. */
 const RECAPTCHA_STUB = `
-  window.grecaptcha = {
-    enterprise: {
-      ready: (cb) => cb(),
-      render: (_container, options) => {
-        setTimeout(() => options && options.callback && options.callback(), 0);
-        return 0;
+  (function () {
+    var callbacks = {};
+    var next = 0;
+    window.grecaptcha = {
+      enterprise: {
+        ready: function (cb) { cb(); },
+        render: function (_container, options) {
+          var id = next++;
+          callbacks[id] = options || {};
+          return id;
+        },
+        // Like the real API: the widget's success callback runs before the
+        // token promise resolves (App Check checks that state right after).
+        execute: function (id) {
+          var options = callbacks[id] || {};
+          if (typeof options.callback === "function") options.callback("e2e-recaptcha-token");
+          return Promise.resolve("e2e-recaptcha-token");
+        },
       },
-      execute: () => Promise.resolve("e2e-recaptcha-token"),
-    },
-  };
+    };
+  })();
 `;
 
 export async function installFirebaseDoubles(page: Page, doubles: FirebaseDoubles = {}) {
@@ -107,4 +118,36 @@ export async function installFirebaseDoubles(page: Page, doubles: FirebaseDouble
   });
 
   return { calls };
+}
+
+/**
+ * Builds a small, valid one-page PDF with fictional tender text, so tests
+ * need no real document (PDFs are git-ignored and absent on CI).
+ */
+export function fictionalTenderPdf(lines: string[]): Buffer {
+  // PDF string literals escape backslash and parentheses.
+  const escape = (text: string) => text.replace(/[\\()]/g, (c) => "\\" + c);
+  const stream = [
+    "BT /F1 12 Tf 72 720 Td 16 TL",
+    ...lines.map((line) => `(${escape(line)}) Tj T*`),
+    "ET",
+  ].join("\n");
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+    `<< /Length ${Buffer.byteLength(stream, "latin1")} >>\nstream\n${stream}\nendstream`,
+  ];
+  let body = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  objects.forEach((object, index) => {
+    offsets.push(Buffer.byteLength(body, "latin1"));
+    body += `${index + 1} 0 obj\n${object}\nendobj\n`;
+  });
+  const xrefOffset = Buffer.byteLength(body, "latin1");
+  body += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  body += offsets.map((offset) => `${String(offset).padStart(10, "0")} 00000 n \n`).join("");
+  body += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF\n`;
+  return Buffer.from(body, "latin1");
 }
