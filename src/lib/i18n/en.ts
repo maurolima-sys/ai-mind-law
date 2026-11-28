@@ -1194,6 +1194,31 @@
 
   // ── Evidence panel close ──────────────────────────────────────────────────────
   evidence_panel_close: "Close evidence panel",
+
+  // ── Compliance matrix usability ──────────────────────────────────────────────
+  demo_banner_label:
+    "DEMO DATA — Illustrative analysis, not extracted from a real procurement document.",
+  compliance_summary_reqs_unit: "requirements",
+  compliance_col_review: "Assessment · Review",
+  compliance_mandatory_badge: "Mandatory",
+  compliance_optional_badge: "Optional",
+  compliance_source_link: "Page {{page}}",
+  compliance_source_link_aria: "Show source evidence for {{description}}",
+  compliance_no_source: "No source",
+  category_technical: "Technical",
+  category_administrative: "Administrative",
+  category_legal: "Legal",
+  category_financial: "Financial",
+  category_eligibility: "Eligibility",
+  category_documentation: "Documentation",
+  category_delivery: "Delivery",
+  category_information_security: "Information security",
+  category_business_continuity: "Business continuity",
+  category_service_management: "Service management",
+  category_supply_chain: "Supply chain",
+  category_legal_regulatory: "Legal & regulatory",
+  category_environmental: "Environmental",
+  category_commercial: "Commercial",
 } as const;
 
 export type TranslationKey = keyof typeof en;

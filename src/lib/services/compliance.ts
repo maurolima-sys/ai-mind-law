@@ -1,4 +1,5 @@
 import type {
+  Category,
   ComplianceAssessment,
   DocumentRecord,
   Evidence,
@@ -53,3 +54,28 @@ export const evidenceVerificationKeys = {
   "not-found": "compliance_evidence_not_found",
   unverified: "compliance_evidence_unverified",
 } as const;
+
+/** Display labels for requirement categories. Filters and exports keep the raw value. */
+export const categoryKeys = {
+  Technical: "category_technical",
+  Administrative: "category_administrative",
+  Legal: "category_legal",
+  Financial: "category_financial",
+  Eligibility: "category_eligibility",
+  Documentation: "category_documentation",
+  Delivery: "category_delivery",
+  "Information Security": "category_information_security",
+  "Business Continuity": "category_business_continuity",
+  "Service Management": "category_service_management",
+  "Supply Chain": "category_supply_chain",
+  "Legal & Regulatory": "category_legal_regulatory",
+  Environmental: "category_environmental",
+  Commercial: "category_commercial",
+} as const satisfies Record<Category, string>;
+
+/** Translation key for a category, or undefined for a value the model invented. */
+export function categoryKey(category: string): (typeof categoryKeys)[Category] | undefined {
+  return Object.prototype.hasOwnProperty.call(categoryKeys, category)
+    ? categoryKeys[category as Category]
+    : undefined;
+}
