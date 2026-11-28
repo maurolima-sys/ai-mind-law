@@ -7,6 +7,17 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — end-to-end tests with Playwright
+
+- `@playwright/test` 1.65.1, `playwright.config.ts`, and `bun run test:e2e`, which runs Chromium against a local dev server. Firebase App Check, reCAPTCHA Enterprise and Gemini calls are answered by network doubles in `e2e/fixtures.ts`, so runs are deterministic, spend no quota and send nothing to Google.
+- Flows covered: cloud consent blocks a run; Cloud AI analysis of the sample falls back from `gemini-3.8-flash` (500) to `gemini-4-hydrogen`, completes, and the monitor's header link opens the analysis; an App Check 403 shows the lockout guidance and goes back to Processing; a PDF upload stays in the local library after a reload.
+- CI runs the suite in a new `e2e` job after `validate`, and uploads the Playwright report on failure.
+
+### Fixed — found by the new E2E tests
+
+- An App Check rejection (`appCheck/fetch-status-error`, HTTP 403 "App attestation failed") showed the raw SDK error with a Google URL. It is now recognised as the App Check lockout and shows the guidance (private window, another browser, or on-device mode). Test: `src/test/app-check-rejection.test.ts`.
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: the previous change wrongly said Cloud AI could be picked on the Processing screen without visiting Settings. New visitors start in Hybrid, so the middle card is the Hybrid card. The quick start again selects Cloud AI in Settings, and notes that Hybrid also works.
+
 ### Fixed — monitor "back" after a finished run, and App Check lockout guidance
 
 - After a completed analysis, the monitor's header link said "← Back to Processing" and went to `/processing`. It now reads "← View analysis results" and opens the finished analysis (`MonitorBackLink`). While a run is in progress, failed or cancelled, it still goes back to Processing, now with `?doc=<id>`.

@@ -70,9 +70,44 @@ jobs:
           src/test/on-device-timeout-message.test.ts
           src/test/chunk-tiny-sections.test.ts
           src/test/monitor-back-link.test.tsx
+          src/test/app-check-rejection.test.ts
+          playwright.config.ts
+          e2e/fixtures.ts
+          e2e/cloud-analysis.spec.ts
+          e2e/upload.spec.ts
           src/components/pocketmind/MonitorBackLink.tsx
           src/lib/services/compliance.ts
           src/test/compliance-screen.test.tsx
 
       - name: Build application
         run: bun run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: validate
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Install Chromium for Playwright
+        run: bunx playwright install --with-deps chromium
+
+      - name: Run end-to-end tests
+        run: bun run test:e2e
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
