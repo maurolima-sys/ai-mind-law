@@ -378,10 +378,20 @@ export function GuidedTour({
     if (active) primaryBtnRef.current?.focus();
   }, [active, step, popover, modalMode]);
 
-  // Restore focus when the tour closes.
+  // Restore focus when the tour closes. Only on a real active → inactive
+  // transition: firing on mount would focus the sidebar tour button on every
+  // route change, and that focus scrolls the window to the sidebar bottom
+  // after the route's scroll-to-top reset (UX-02). preventScroll keeps the
+  // focus move from yanking the page position.
+  const tourWasActiveRef = useRef(false);
   useEffect(() => {
-    if (active) return;
-    returnFocusRef?.current?.focus?.();
+    if (active) {
+      tourWasActiveRef.current = true;
+      return;
+    }
+    if (!tourWasActiveRef.current) return;
+    tourWasActiveRef.current = false;
+    returnFocusRef?.current?.focus?.({ preventScroll: true });
   }, [active, returnFocusRef]);
 
   // â”€â”€ render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€

@@ -94,6 +94,14 @@ describe("ProcessingScreen layout and behaviour", () => {
     expect(btn).not.toBeDisabled();
   });
 
+  it("keeps the confirm action keyboard-focusable without forcing focus on mount", () => {
+    renderScreen({ choice: "demo" });
+    const btn = screen.getByRole("button", { name: /confirm and continue/i });
+    expect(btn).not.toHaveAttribute("autofocus");
+    expect(btn).not.toHaveAttribute("tabindex", "-1");
+    expect(document.activeElement).not.toBe(btn);
+  });
+
   it("renders only one h1 heading on the processing screen", () => {
     renderScreen();
     // ProcessingScreen owns its own pm-setup-header h1; the topbar h1 is suppressed
