@@ -19,7 +19,7 @@ Hackathon: **#BuildHybridAI 2026** — Web (Chrome) · Firebase AI Logic hybrid 
 ## Voice
 
 - **Direct, precise, low-noise.** No buzzwords. No "supercharge", "empower", "streamline".
-- **Transparent about uncertainty.** The UI always surfaces inference source, verification status, and confidence. Never hides limitations.
+- **Transparent about uncertainty.** The UI surfaces inference source and verification status wherever findings appear, and model confidence on analysis findings. Never hides limitations.
 - **Professional, not corporate.** Warm enough to be usable, serious enough to be trusted.
 - **Multilingual-ready.** EN primary, PT and ES supported. Translations must not alter evidence or dates.
 
@@ -38,5 +38,5 @@ Hackathon: **#BuildHybridAI 2026** — Web (Chrome) · Firebase AI Logic hybrid 
 
 1. **Source first**: every AI finding links to a verifiable excerpt. The UI must make verification easy, not buried.
 2. **Consent visible**: cloud processing requires explicit consent. The processing mode must always be surfaced.
-3. **Human in the loop**: review states (pending / reviewed / satisfied / unclear) are first-class UI elements.
+3. **Human in the loop**: each requirement has a compliance assessment (not assessed / compliant / partially compliant / non-compliant) and a human review state (pending / reviewed / approved), kept separate from source verification. These are first-class UI elements.
 4. **Local by default**: data stays in the browser. Cloud is opt-in. The UI must communicate this without anxiety.
