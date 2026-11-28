@@ -66,6 +66,7 @@ jobs:
           src/test/sticky-fallback-model.test.ts
           src/test/ocr-setup-message.test.ts
           src/test/monitor-ui-bugs.test.tsx
+          src/test/on-device-timeout-message.test.ts
           src/lib/services/compliance.ts
           src/test/compliance-screen.test.tsx
 
