@@ -14,6 +14,7 @@ Browser-based procurement/tender review workspace: extracts text from PDF/DOCX/X
 - `PRODUCT.md` — product context, voice, UX principles.
 - `src/routes/README.md` — file-based routing conventions and the `/evaluation` route guard.
 - `README.md` — full feature/verification notes, incl. the cloud model fallback chain and timeouts.
+- Firebase docs for agents: `https://firebase.google.com/docs/llms.txt` (append `.md.txt` to any Firebase docs URL for Markdown). The project `.mcp.json` also defines the Firebase MCP server (`firebase-tools@15.37.0`, tools limited to core, Remote Config, App Hosting and developer docs); it needs a `firebase_login` by the user before use.
 
 ## Commands
 

@@ -1,67 +1,70 @@
 # PocketMind AI — Project Status
 
-> Baseline oficial estabelecido após merge do PR #2 (PACT-01).
-> Atualizar este ficheiro a cada fase PACT concluída.
+> Update this file whenever a PACT phase or a performance item lands on `main`.
 
-## Baseline aprovado
+## Current baseline
 
-| Campo | Valor |
+| Field | Value |
 |-------|-------|
-| Commit | `539961a` (merge PR #3) |
+| Commit | `771de0a` (merge PR #11) |
 | Branch | `main` |
-| Data | 2025-01-24 |
-| Testes | 190 passing, 0 failures |
-| TypeScript | clean (`tsc --noEmit` exit 0) |
-| CI checks | Passed (PR #3) |
-| Vercel Preview | Ready (PR #3) |
+| Date | 2026-11-28 |
+| Tests | 205 passing across 38 files |
+| TypeScript | clean (`tsc --noEmit`) |
+| Build | `bun run build` succeeds |
 | Deploy | https://ai-mind-law.vercel.app/ |
 
-## Fases PACT
+## Recent work on `main`
 
-| Fase | Nome | Estado | Commit/PR |
-|------|------|--------|-----------|
-| PACT-00 | Phase 0 Audit | ✅ Concluído | baseline `5305ca9` |
-| PACT-01 | Restore CI Integrity | ✅ Concluído | PR #2 + PR #3 · `539961a` |
-| PACT-02 | Document Identity Contract | 🔲 Pendente | — |
-| PACT-03 | Routes & Navigation | 🔲 Pendente | — |
-| PACT-04 | Processing Pipeline | 🔲 Pendente | — |
-| PACT-05 | Test Coverage | 🔲 Pendente | — |
-| PACT-06 | UX & Responsiveness | 🔲 Pendente | — |
-| PACT-07 | Security Gate | 🔲 Pendente | — |
-| PACT-08 | Acceptance | 🔲 Pendente | — |
+| PR | Change |
+|----|--------|
+| #9 | Hybrid fallback keeps cloud-sized sections across the analysis; monitor totals stay consistent after re-chunking; scroll-to-top fixes |
+| #10 | Per-attempt and per-stage timings in the execution report (G5 in `docs/PERFORMANCE_DIAGNOSIS.md`) |
+| #11 | Later sections start at the Gemini model that last answered (G2) |
 
-## PACT-01 — Detalhes
+## In progress
 
-### O que foi feito
-- Bun fixado em `1.4.5` no CI (`bun-version: "1.4.5"`)
-- `bun.lock` regenerado com versão correta
-- Correções de identidade documental B1/B2/B3 em `PocketMindApp.tsx`
-- Chave `analysis_saved_result` adicionada em EN/PT/ES
-- Documentação de governança PACT criada em `docs/`
-- `STATUS.md` criado na raiz como documento de baseline oficial
-- Fix do tsc gate: `npx tsc` → `node node_modules/typescript/bin/tsc`
+- `feat/gemini-4-hydrogen-fallback` — replaces `gemini-3.6-flash` with `gemini-4-hydrogen` as the second model in the cloud fallback chain.
 
-### O que foi confirmado
-- 190 testes passaram localmente e no CI
-- PR #2 integrado com checks aprovados no GitHub
-- PR #3 integrado: GitHub Actions CI passed, Vercel Preview ready
-- Merge commit `539961a` é o baseline final de `main` para o PACT-01
+## Performance plan
 
-### O que ainda não foi verificado
-- Branch protection rules de `main` (acesso negado anteriormente)
+See `docs/PERFORMANCE_DIAGNOSIS.md`. AI inference accounts for more than 95% of processing time; local text extraction takes about 0.6–3.3 s.
 
-## Trabalho em curso
+| Item | Status |
+|------|--------|
+| G5 — timing instrumentation | ✅ Merged (#10) |
+| G2 — remember the answering model | ✅ Merged (#11) |
+| G1 — bounded parallel sections (cloud) | 🔲 Pending |
+| G4 — time estimate and warning for large local/hybrid documents | 🔲 Pending |
+| G3 — latency per model and chunk size tuning | 🔲 Pending (needs G5 data) |
+| G6 — cache repeated section analyses | 🔲 Pending |
 
-Nenhum. Todas as alterações do PACT-01 estão integradas em `main` (`539961a`).
+## PACT phases
 
-Branch `fix/pact-01-ci-integrity` pode ser eliminada — foi integrada via PR #3.
+| Phase | Name | Status | Commit/PR |
+|-------|------|--------|-----------|
+| PACT-00 | Phase 0 Audit | ✅ Done | baseline `5305ca9` |
+| PACT-01 | Restore CI Integrity | ✅ Done | PR #2 + PR #3 · `539961a` |
+| PACT-02 | Document Identity Contract | 🔲 Pending | — |
+| PACT-03 | Routes & Navigation | 🔲 Pending | — |
+| PACT-04 | Processing Pipeline | 🔲 Pending | — |
+| PACT-05 | Test Coverage | 🔲 Pending | — |
+| PACT-06 | UX & Responsiveness | 🔲 Pending | — |
+| PACT-07 | Security Gate | 🔲 Pending | — |
+| PACT-08 | Acceptance | 🔲 Pending | — |
 
-## Gaps de governança conhecidos
+## Not yet verified
 
-| Gap | Prioridade | Fase PACT |
-|-----|-----------|-----------|
-| `Analysis` sem campo `documentId` | Alta | PACT-02 |
-| Sem testes de regressão para B1/B2/B3 | Alta | PACT-05 |
-| Branch protection rules não verificadas | Média | PACT-01 (pendente) |
-| 4 ficheiros de teste com `act()` warnings | Baixa | PACT-05 |
-| Sem testes E2E automatizados | Baixa | PACT-05 |
+- Branch protection rules on `main`.
+- `gemini-4-hydrogen` responses in production (no real request made yet).
+- The G2 speed-up in a production multi-section run (check `executionReport.sections[n].attemptLog` in an exported analysis).
+
+## Known gaps
+
+| Gap | Priority | PACT phase |
+|-----|----------|------------|
+| `Analysis` has no `documentId` field | High | PACT-02 |
+| No regression tests for B1/B2/B3 | High | PACT-05 |
+| Branch protection rules not verified | Medium | PACT-01 (pending) |
+| 4 test files emit `act()` warnings | Low | PACT-05 |
+| No automated E2E tests | Low | PACT-05 |

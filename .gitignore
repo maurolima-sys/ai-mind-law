@@ -88,3 +88,6 @@ dependencies-*.json
 
 # Local analysis and investigation scripts — not part of the repo
 scripts/budget-analysis.mjs
+
+# Third-party API specifications - reference only, not part of the app
+mistral-openapi.yaml

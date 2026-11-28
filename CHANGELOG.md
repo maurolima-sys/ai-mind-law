@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — repository hygiene and Firebase MCP server
+
+- `.mcp.json` adds the Firebase MCP server, pinned to `firebase-tools@15.37.0` and limited to the `core`, `remoteconfig`, `apphosting` and `developerknowledge` tool groups.
+- `.env.example` now lists the variables the code reads (`MISTRAL_API_KEY`, `LLAMACLOUD_API_KEY`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`, `VITE_ENABLE_EVALUATION_DASHBOARD`) and drops the unused `ELEVENLABS_API_KEY`. All values are empty.
+- `mistral-openapi.yaml` (a 1.5 MB third-party API specification the app does not use) is no longer tracked and is now in `.gitignore`.
+- `STATUS.md` is rewritten in English with the current baseline, recent PRs and the performance plan.
+
 ### Changed — Gemini 4 Hydrogen replaces Gemini 3.6 Flash in the fallback chain
 
 - The cloud fallback chain is now `gemini-3.8-flash` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite`. The Firebase AI Logic model catalog lists `gemini-3.8-flash` as the replacement for `gemini-3.6-flash` (shut down on the Agent Platform API on 2026-11-19), and production hybrid runs saw `gemini-3.6-flash` return HTTP 500 in every section. `gemini-4-hydrogen` is stable (released 2026-11-12) and does not require billing.
