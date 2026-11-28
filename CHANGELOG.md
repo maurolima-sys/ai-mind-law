@@ -7,6 +7,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — guides aligned with the code (drift report)
+
+- `docs/guides/POCKETMIND_USER_GUIDE.md`: the hybrid on-device pass is 45 s (180 s only in on-device-only mode), the cloud chain is Gemini 3.8 Flash → Gemini 4 Hydrogen → Gemini 3.5 Flash-Lite with 60 s attempts and a 180 s section budget, and later sections start at the model that answered. The compliance matrix is described with its four columns, the separate assessment and review (Pending / Reviewed / Approved), how old Satisfied/Unclear rows carry over, local IndexedDB persistence (not "session only"), and the current CSV columns and subtitle.
+- `docs/guides/POCKETMIND_POWERPOINT.md`: same review states and persistence note on the compliance slide.
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: four-column matrix with source links; test count 214 (38 files).
+
 ### Fixed — flaky UI test timeouts
 
 - `vitest.config.ts` sets `testTimeout: 20_000`. Full-app render tests take about 1 s alone but reached 4.7–5 s (and once timed out in `src/test/evaluation.test.tsx`) under full-suite load, against Vitest's 5 s default. Some tests in `processing-provenance.test.tsx` already worked around this with per-test 15–25 s timeouts; `evaluation`, `evaluation-logout` and `compliance-screen` had none.

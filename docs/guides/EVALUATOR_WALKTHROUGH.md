@@ -98,7 +98,7 @@ After running analysis, open **Analysis**:
 
 Open **Compliance matrix**:
 
-- Lists every extracted requirement with category, mandatory flag, evidence excerpt, and page number.
+- Lists every extracted requirement in four columns: requirement, category (with an _Optional_ marker when not mandatory), evidence with its source location as a link (_Page 2_, or the sheet or section label), and the assessment and review selectors, which stay visible without horizontal scrolling.
 - Three states are independent. A verified quotation does not mean the requirement is met or approved.
   - **Evidence verification:** Verified, Unverified, or Not found.
   - **Compliance assessment:** Not assessed, Compliant, Partially compliant, or Non-compliant.
@@ -184,7 +184,7 @@ npm run dev
 Open in desktop Chrome. Register the App Check debug token (printed in the browser console) in Firebase Console → App Check → Debug tokens.
 
 ```sh
-npm test       # 169 tests (32 files)
+npm test       # 214 tests (38 files)
 npm run lint
 npm run build
 ```

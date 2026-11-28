@@ -113,13 +113,13 @@ This is the most important decision in the workflow. On **Processing & privacy**
 
 **3. Hybrid inference** — badge _ON-DEVICE FIRST_
 
-> PocketMind tries the on-device model first, with up to 180 seconds per section. If it is unavailable or fails, the app sends the section to Gemini in Google's cloud using your consent. Cloud fallback checks Gemini 3.5 Flash, Gemini 3.8 Flash, then Gemini 3.5 Flash-Lite after transient errors, without repeating the same model. Cloud attempts are limited to 30 seconds each and a 100-second total budget per section.
+> PocketMind tries the on-device model first, with up to 45 seconds per section in this mode. If it is unavailable or fails, the app sends the section to Gemini in Google's cloud using your consent. Cloud fallback tries Gemini 3.8 Flash, Gemini 4 Hydrogen, then Gemini 3.5 Flash-Lite after transient errors or timeouts, without repeating the same model. Cloud attempts are limited to 60 seconds each and a 180-second total budget per section. Once a model answers, later sections start with that model instead of retrying one that already failed.
 
 - Actual source shown after analysis
 - Cloud use requires your consent
 - App Check required
 
-On-device-only mode never uses this cloud retry chain. Both modes allow a progressing model download to continue; initialization times out after 60 seconds without a progress callback.
+On-device-only mode never uses this cloud retry chain; it allows up to 180 seconds per section. Both modes allow a progressing model download to continue; initialization times out after 60 seconds without a progress callback.
 
 **4. Sample data** — badge _DEMO_
 
@@ -186,40 +186,40 @@ The findings header carries a badge — _“Illustrative”_ (demo) or _“AI-ge
 
 ## 6. Working with the Compliance Matrix
 
-The **Compliance matrix** — _“Track each requirement against evidence and your team's review status.”_ — is where requirements become an actionable checklist.
+The **Compliance matrix** — _“Track tender citations, bidder evidence, and your own review status.”_ — is where requirements become an actionable checklist.
 
-> **Figure 6.1** — _Compliance matrix._ Place a capture of the toolbar, the six-column matrix table, and the **Source evidence** side panel with review notes. Reference visual: `public/pocketmind-compliance.jpg`.
+> **Figure 6.1** — _Compliance matrix._ Place a capture of the toolbar, the four-column matrix table, and the **Source evidence** side panel with review notes. Reference visual: `public/pocketmind-compliance.jpg`.
 
 **Toolbar:**
 
 - **Search.** Use the top-bar search (the matrix shows _“Search from the workspace bar…”_ as a hint). It matches requirement text, category, and evidence excerpts.
 - **Category filter.** _All categories_ or one of seven: _Technical, Administrative, Legal, Financial, Eligibility, Documentation, Delivery_.
-- **Review status filter.** _All statuses · Pending · Reviewed · Satisfied · Unclear_.
+- **Review status filter.** _All statuses · Pending · Reviewed · Approved_.
 - **Export CSV** button.
 
 **Summary line** above the table: _“{n} requirements · {n} with verified evidence · {n} shown.”_
 
-**The table** has six columns:
+**The table** has four columns. The review controls are in the last column, so they stay visible without scrolling sideways:
 
-| Column        | What it shows                                                  |
-| ------------- | -------------------------------------------------------------- |
-| Requirement   | The requirement text (click to inspect its evidence)           |
-| Category      | A badge — one of the seven categories                          |
-| Mandatory     | _Yes_ (red) or _No_                                            |
-| Evidence      | _Verified_ / _Check excerpt_ / _Not provided_                  |
-| Page          | The source page number, or —                                   |
-| Review status | An inline selector: _Pending / Reviewed / Satisfied / Unclear_ |
+| Column              | What it shows                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Requirement         | The requirement text (click to inspect its evidence)                                                                                                                           |
+| Category            | A badge — one of the seven categories — with an _Optional_ marker when the requirement is not mandatory                                                                        |
+| Evidence            | _Verified_ / _Check excerpt_ / _Not provided_, and the source location as a link (_Page 2_, or the sheet or section label) that opens the evidence                             |
+| Assessment · Review | Two inline selectors: a **compliance assessment** (_Not assessed / Compliant / Partially compliant / Non-compliant_) and a **review status** (_Pending / Reviewed / Approved_) |
+
+Evidence verification, compliance assessment and review status are independent: a verified quotation does not mean the requirement is met or approved. Rows saved with the old statuses carry over: _Satisfied_ becomes the assessment _Compliant_, and _Unclear_ is shown as **Previous status: unclear** (it is no longer a review option).
 
 **Source evidence** (right panel). Select a requirement to see its description, category and page badges, the excerpt as a blockquote (or _“No source excerpt was returned. Verify this requirement manually.”_), the evidence status, and a **Review notes** box (_“Add a note for your review…”_).
 
-**Updating a review.** Change the **Review status** dropdown on any row, and type into **Review notes**. Both are held _“in this browser session only”_ — they are not yet persisted to the cloud, so export before you close the tab.
+**Updating a review.** Change the **Assessment** or **Review status** selector on any row, and type into **Review notes**. They are saved in this browser's local storage (IndexedDB) and stay there when you reload or come back later. They are not synced to the cloud or to other browsers, and clearing browser data removes them, so export a CSV if you need a copy.
 
 **Exporting:**
 
-- **Export CSV** (Compliance matrix) downloads `pocketmind-compliance.csv` with columns: _Requirement, Category, Mandatory, Evidence, Page, Evidence verified, Review status, Notes_.
+- **Export CSV** (Compliance matrix) downloads `pocketmind-compliance.csv` with columns: _Requirement, Category, Mandatory, Evidence, Page, Evidence verification, Compliance assessment, Review status, Previous status, Notes_.
 - **Export JSON** (Document analysis toolbar) downloads `{document-name}-analysis.json` containing the full `{ document, analysis }` object.
 
-> Open a finding's source page, confirm the excerpt, then set the review status. _Pending → Satisfied_ once you've confirmed the obligation is met in your submission; _Unclear_ when the document leaves it ambiguous; _Reviewed_ when you've checked it but it needs a follow-up decision.
+> Open a finding's source page and confirm the excerpt. Then set the **assessment** to say whether your submission meets the requirement (_Compliant_, _Partially compliant_, _Non-compliant_), and the **review status** to record your own check: _Reviewed_ when you've checked it but it needs a follow-up decision, _Approved_ when you sign it off.
 
 ---
 
@@ -320,7 +320,7 @@ You've now completed a full review pass: open → choose mode → run → read f
 | Illustrative / Prepared sample / AI-analysed sample     | Demo content labeling                              |
 | AI-generated · review required                          | Findings need human review                         |
 
-**Review statuses:** Pending → Reviewed → Satisfied, or Unclear.
+**Review statuses:** Pending → Reviewed → Approved. **Compliance assessment:** Not assessed · Compliant · Partially compliant · Non-compliant.
 
 **Categories:** Technical · Administrative · Legal · Financial · Eligibility · Documentation · Delivery.
 
