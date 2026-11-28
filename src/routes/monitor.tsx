@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
+import { MonitorBackLink } from "@/components/pocketmind/MonitorBackLink";
 import { ProcessingMonitor } from "@/components/pocketmind/ProcessingMonitor";
 import { useAnalysisRun } from "@/lib/analysisRunContext";
 import { useT } from "@/lib/i18n";
@@ -71,9 +72,20 @@ function ProcessingRunPage() {
         <span className="pm-run-header-sep" aria-hidden="true">
           ·
         </span>
-        <Link to="/processing" className="pm-run-back" aria-label={t("monitor_back_to_processing")}>
-          ← {t("monitor_back_to_processing")}
-        </Link>
+        <MonitorBackLink
+          status={run.status}
+          onOpenResults={handleOpenResults}
+          processingLink={
+            <Link
+              to="/processing"
+              search={{ doc: run.documentId }}
+              className="pm-run-back"
+              aria-label={t("monitor_back_to_processing")}
+            >
+              ← {t("monitor_back_to_processing")}
+            </Link>
+          }
+        />
       </header>
 
       <main className="pm-run-main" aria-labelledby="pm-monitor-title">

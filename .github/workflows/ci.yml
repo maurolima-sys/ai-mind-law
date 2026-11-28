@@ -69,6 +69,8 @@ jobs:
           src/test/on-device-timeout-recovery.test.ts
           src/test/on-device-timeout-message.test.ts
           src/test/chunk-tiny-sections.test.ts
+          src/test/monitor-back-link.test.tsx
+          src/components/pocketmind/MonitorBackLink.tsx
           src/lib/services/compliance.ts
           src/test/compliance-screen.test.tsx
 

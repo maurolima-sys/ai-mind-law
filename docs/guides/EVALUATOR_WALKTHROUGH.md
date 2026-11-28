@@ -21,11 +21,13 @@
 
 1. Open **https://ai-mind-law.vercel.app/** in **desktop Chrome** (required for on-device inference).
 2. The dashboard loads with a fictional sample tender already selected — no upload needed.
-3. Open **Settings**, select **Cloud AI**, and click **Save changes**.
-4. Open **Processing**, read and accept the cloud consent checkbox. If you click **Confirm and continue →** without accepting, a warning toast appears and the page scrolls to the checkbox.
+3. Open **Processing** and click the **Cloud AI processing** card (no need to visit Settings first). Read and turn on its consent switch. If you click **Confirm and continue →** without consenting, a warning appears and the page scrolls to the switch.
+4. If a cloud run reports that **Firebase App Check is blocking cloud requests in this browser**, open a new private (incognito) window and try again, or choose **Local processing** (on-device), which does not use App Check. After one failed security check, the Firebase SDK blocks further cloud attempts in that browser for up to 24 hours.
 5. Click **Confirm and continue →** to analyze the selected fictional sample. A full-screen modal overlay opens showing live progress. You can minimise it with the − button; a pill in the bottom-right corner confirms the analysis is still running. Esc is ignored while the analysis runs.
-6. When the analysis completes, click **View results** in the modal to navigate to the Analysis screen. The modal reports the inference source; the status bar shows **Cloud response received this session · connection not guaranteed**. A configured badge alone does not prove a successful live analysis.
+6. When the analysis completes, click **View analysis results** (or the **← View analysis results** link at the top) to open the Analysis screen. The modal reports the inference source; the status bar shows **Cloud response received this session · connection not guaranteed**. A configured badge alone does not prove a successful live analysis.
 7. Inspect the findings in **Analysis**, then open **Compliance matrix** to see the review workflow.
+
+> **Production test, 2026-11-28 (build `721089d`):** in a fresh private Chrome window, Cloud AI analysis of the fictional sample completed in 1 min 31 s with 54 findings. `gemini-3.8-flash` failed and the fallback `gemini-4-hydrogen` answered; the monitor reported a cloud inference response and validated the section. Earlier the same day, a browser that had already failed an App Check exchange kept failing (the SDK's 24-hour lockout), while the new window worked.
 
 > **Production test, 2026-11-20:** the hosted page identified build `v0.4.0 · ed19ed4` (2026-11-19 23:54 UTC), matching remote `main` at the time. For the fictional sample in Cloud AI mode, `exchangeRecaptchaEnterpriseToken` returned HTTP 200; `gemini-3.8-flash` returned HTTP 500 and the `gemini-3.5-flash` fallback returned HTTP 200. The analysis completed and the UI reported `Cloud (IN_CLOUD)`, its normalized SDK source; the raw SDK value was not captured. This single run does not guarantee future availability.
 
