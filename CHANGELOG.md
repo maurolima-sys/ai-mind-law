@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — tiny sections cost a model call each, and stalled on-device analysis
+
+- Heading detection split documents into many tiny sections, such as a cover-letter title alone (31 characters in `request_for_proposal.pdf`). Each section is one model call. The on-device model was seen stalling for the full 180 s on such near-empty input, and a section that small is below the split-and-retry minimum.
+- `chunkTenderText` now merges sections shorter than `MIN_SECTION_CHARACTERS` (500) into the next section, or the previous one at the end, without exceeding the section size limit or changing any source text. Merged headings are joined and capped at 240 characters.
+- Section counts on the sample tenders (on-device / cloud): `request_for_proposal.pdf` 4→3 / 3→2; `utility-office-rfp.pdf` 80→39 / 78→37; `MUTD-CMAR-RFP-24-04.pdf` 706→89 / 679→61; `SEDA-Vinyl-Siding-Facia-RFP.pdf` 18→5 / 18→5.
+- Tests: `src/test/chunk-tiny-sections.test.ts`. The heading-separation test in `tender-analysis.test.ts` now uses sections longer than the minimum.
+
 ### Fixed — on-device-only analysis stopped at the first slow section
 
 - In on-device-only mode, one section that passed the 180 s on-device generation timeout ended the whole analysis. A production run stopped requesting section 2 of 4 after 05:32. Now a timed-out section is split in half and retried **on this device**, at most once per section (`MAX_ON_DEVICE_TIMEOUT_SPLITS`). Nothing is sent to the cloud. If a half also times out, the analysis stops with the timeout message as before.
