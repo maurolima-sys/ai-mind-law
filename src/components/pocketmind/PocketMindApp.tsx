@@ -489,8 +489,19 @@ export function PocketMindApp({
   selectedDocumentIdRef.current = selectedDocumentId;
 
   useEffect(() => {
-    const id = setTimeout(() => window.scrollTo({ top: 0 }), 0);
-    return () => clearTimeout(id);
+    // Double rAF ensures scroll runs after the browser has painted the new
+    // screen content. A single setTimeout(0) fires before layout is complete
+    // when navigating to /processing with a ?doc= query param.
+    let id: ReturnType<typeof requestAnimationFrame>;
+    const outer = requestAnimationFrame(() => {
+      id = requestAnimationFrame(() => {
+        if (typeof window.scrollTo === "function") window.scrollTo({ top: 0 });
+      });
+    });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(id);
+    };
   }, [location.pathname, location.search]);
   // Legacy monitor state kept for ProcessingScreen prop compatibility
   const monitor: MonitorState | null = analysisRun
