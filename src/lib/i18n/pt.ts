@@ -835,11 +835,11 @@ export const pt: Translations = {
   proc_confirm_privacy_label: "Política de inferência da próxima análise",
   proc_confirm_privacy_on_device: "Apenas no dispositivo",
   proc_confirm_privacy_stays:
-    "A inferência por IA fica neste dispositivo. OCR externo pode enviar o PDF separadamente com seu consentimento.",
+    "A inferência por IA fica neste dispositivo. OCR externo pode enviar o PDF separadamente com seu consentimento. A análise no dispositivo com o Gemini Nano pode levar vários minutos por seção, conforme o aparelho; a IA na nuvem costuma concluir um concurso curto em 1–2 minutos.",
   proc_confirm_privacy_cloud: "Processamento em nuvem",
   proc_confirm_privacy_cloud_desc: "Inferência em modelo externo.",
   proc_confirm_privacy_hybrid_desc:
-    "Primeiro no dispositivo; a inferência na nuvem pode ser usada com seu consentimento.",
+    "Primeiro no dispositivo; a inferência na nuvem pode ser usada com seu consentimento. As etapas no dispositivo podem levar vários minutos por seção antes de recorrer à nuvem.",
   proc_confirm_privacy_simulated: "Dados simulados",
   proc_confirm_privacy_simulated_desc: "Apenas documentos de exemplo.",
   proc_flow_step1_title: "1. Adicionar documento",

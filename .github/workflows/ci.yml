@@ -71,6 +71,7 @@ jobs:
           src/test/chunk-tiny-sections.test.ts
           src/test/monitor-back-link.test.tsx
           src/test/app-check-rejection.test.ts
+          src/test/on-device-time-notice.test.ts
           playwright.config.ts
           e2e/fixtures.ts
           e2e/cloud-analysis.spec.ts

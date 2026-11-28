@@ -851,11 +851,11 @@
   proc_confirm_privacy_label: "Inference policy for next analysis",
   proc_confirm_privacy_on_device: "On device only",
   proc_confirm_privacy_stays:
-    "AI inference stays on this device. External OCR may send the PDF separately with your consent.",
+    "AI inference stays on this device. External OCR may send the PDF separately with your consent. On-device analysis with Gemini Nano can take several minutes per section, depending on the device; Cloud AI usually finishes a short tender in 1–2 minutes.",
   proc_confirm_privacy_cloud: "Cloud processing",
   proc_confirm_privacy_cloud_desc: "External model inference.",
   proc_confirm_privacy_hybrid_desc:
-    "On-device first; cloud inference may be used with your consent.",
+    "On-device first; cloud inference may be used with your consent. On-device steps can take several minutes per section before the cloud fallback is used.",
   proc_confirm_privacy_simulated: "Simulated data",
   proc_confirm_privacy_simulated_desc: "Sample documents only.",
   proc_flow_step1_title: "1. Add document",

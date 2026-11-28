@@ -7,6 +7,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — set expectations for on-device analysis time
+
+- Production runs showed Gemini Nano taking minutes per section, while a Cloud AI analysis of the sample finished in 1 min 31 s. The inference-policy text shown just above **Confirm and continue** now says so (en/pt/es): on-device-only analysis "can take several minutes per section… Cloud AI usually finishes a short tender in 1–2 minutes", and hybrid on-device steps "can take several minutes per section before the cloud fallback is used".
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: the quick start opens with the time to expect and the fastest path for judges.
+- Tests: `src/test/on-device-time-notice.test.ts`.
+
 ### Added — end-to-end tests with Playwright
 
 - `@playwright/test` 1.65.1, `playwright.config.ts`, and `bun run test:e2e`, which runs Chromium against a local dev server. Firebase App Check, reCAPTCHA Enterprise and Gemini calls are answered by network doubles in `e2e/fixtures.ts`, so runs are deterministic, spend no quota and send nothing to Google.
