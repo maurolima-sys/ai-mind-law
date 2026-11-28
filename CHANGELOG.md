@@ -11,6 +11,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 - `vitest.config.ts` sets `testTimeout: 20_000`. Full-app render tests take about 1 s alone but reached 4.7–5 s (and once timed out in `src/test/evaluation.test.tsx`) under full-suite load, against Vitest's 5 s default. Some tests in `processing-provenance.test.tsx` already worked around this with per-test 15–25 s timeouts; `evaluation`, `evaluation-logout` and `compliance-screen` had none.
 
+### Changed — documentation aligned with the code (drift report)
+
+- README: the build label now comes from the deployed commit instead of a hard-coded hash. Narration is documented as Mistral Voxtral TTS (not ElevenLabs), and LlamaParse OCR as a server function using `LLAMACLOUD_API_KEY` (not the Lovable connector). The execution report section now covers `stages` and `attemptLog`. The hybrid on-device pass has a 45 s budget, and the 2026-11-23 on-device-only run is no longer contradicted elsewhere.
+- PRODUCT.md: review states now match the app (compliance assessment plus pending / reviewed / approved human review), and the confidence claim is limited to analysis findings.
+- STATUS.md: baseline `f53843c`, 214 tests, PRs #12 and #13 listed.
+
 ### Changed — repository hygiene and Firebase MCP server
 
 - `.mcp.json` adds the Firebase MCP server, pinned to `firebase-tools@15.37.0` and limited to the `core`, `remoteconfig`, `apphosting` and `developerknowledge` tool groups.

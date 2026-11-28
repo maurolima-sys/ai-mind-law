@@ -6,10 +6,10 @@
 
 | Field | Value |
 |-------|-------|
-| Commit | `771de0a` (merge PR #11) |
+| Commit | `f53843c` (merge PR #13) |
 | Branch | `main` |
 | Date | 2026-11-28 |
-| Tests | 205 passing across 38 files |
+| Tests | 214 passing across 38 files |
 | TypeScript | clean (`tsc --noEmit`) |
 | Build | `bun run build` succeeds |
 | Deploy | https://ai-mind-law.vercel.app/ |
@@ -21,10 +21,12 @@
 | #9 | Hybrid fallback keeps cloud-sized sections across the analysis; monitor totals stay consistent after re-chunking; scroll-to-top fixes |
 | #10 | Per-attempt and per-stage timings in the execution report (G5 in `docs/PERFORMANCE_DIAGNOSIS.md`) |
 | #11 | Later sections start at the Gemini model that last answered (G2) |
+| #12 | Compliance matrix usability: four scannable columns with review always in view, source location as a page link, translated categories, single sample notice, mobile `inert` fix |
+| #13 | `gemini-4-hydrogen` replaces `gemini-3.6-flash` in the fallback chain; Firebase MCP server in `.mcp.json`; `.env.example` and repository cleanup |
 
 ## In progress
 
-- `feat/gemini-4-hydrogen-fallback` — replaces `gemini-3.6-flash` with `gemini-4-hydrogen` as the second model in the cloud fallback chain.
+- `docs/fix-doc-drift` — README, PRODUCT.md and STATUS.md aligned with the current code (drift report of 2026-11-28).
 
 ## Performance plan
 
