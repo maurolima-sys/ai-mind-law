@@ -15,7 +15,8 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed — found by the new E2E tests
 
-- An App Check rejection (`appCheck/fetch-status-error`, HTTP 403 "App attestation failed") showed the raw SDK error with a Google URL. It is now recognised as the App Check lockout and shows the guidance (private window, another browser, or on-device mode). Test: `src/test/app-check-rejection.test.ts`.
+- App Check failures showed the raw SDK error with a Google URL. The ones real visitors hit are `appCheck/initial-throttle` ("AppCheck: 403 error. Attempts allowed again after 01d…") and `appCheck/recaptcha-error` (reCAPTCHA blocked or failing, for example by an ad blocker); `appCheck/fetch-status-error` was also not recognised. All are now classified as the App Check lockout and show the guidance (private window, another browser, or on-device mode). Test: `src/test/app-check-rejection.test.ts`.
+- The E2E dev server runs without the local App Check debug token, so tests use the reCAPTCHA provider like CI and real visitors. The upload test generates a fictional PDF instead of using a git-ignored sample.
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: the previous change wrongly said Cloud AI could be picked on the Processing screen without visiting Settings. New visitors start in Hybrid, so the middle card is the Hybrid card. The quick start again selects Cloud AI in Settings, and notes that Hybrid also works.
 
 ### Fixed — monitor "back" after a finished run, and App Check lockout guidance

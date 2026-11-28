@@ -35,6 +35,16 @@ describe("App Check rejection", () => {
     expect(isRetryableFirebaseAiError(rejected403)).toBe(false);
   });
 
+  // Real visitors (reCAPTCHA provider) see these instead of fetch-status-error.
+  it.each([
+    "AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/p/models/gemini-3.8-flash:generateContent: AppCheck: 403 error. Attempts allowed again after 01d:00m:00s (appCheck/initial-throttle). (AI/error)",
+    "AI: Error fetching from https://firebasevertexai.googleapis.com/v1beta/projects/p/models/gemini-3.8-flash:generateContent: AppCheck: ReCAPTCHA error. (appCheck/recaptcha-error). (AI/error)",
+  ])("recognises %s", (message) => {
+    expect(isAppCheckThrottledError(Object.assign(new Error(message), { code: "AI/error" }))).toBe(
+      true,
+    );
+  });
+
   it("does not treat ordinary model errors as App Check", () => {
     expect(
       isAppCheckThrottledError(new Error("Error fetching request: [500 Internal Server Error]")),
