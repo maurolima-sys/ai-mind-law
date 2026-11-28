@@ -13,6 +13,8 @@ import type {
   Risk,
   SectionInferenceSource,
   SectionTrace,
+  StageTimings,
+  AttemptTrace,
   Severity,
   Specification,
   ProcessingSource,
@@ -468,6 +470,7 @@ export async function analyzeTender(
   const { model } = createTenderModel(initialPreference, undefined, undefined, options.aiProvider);
   let deviceModelReady = preference === "local";
   let deviceModelError = "On-device model initialization failed.";
+  let deviceInitMs: number | undefined;
 
   if (preference === "cloud") {
     // Cloud-only: skip on-device initialization entirely.
@@ -486,6 +489,7 @@ export async function analyzeTender(
       total: chunks.length,
       detail: "Checking Chrome's on-device model. First use may require a download.",
     });
+    const deviceInitStartMs = Date.now();
     try {
       await initializeDeviceModelWithTimeout(
         (progress) => model.initializeDeviceModel(progress),
@@ -502,6 +506,7 @@ export async function analyzeTender(
         },
       );
       deviceModelReady = true;
+      deviceInitMs = Date.now() - deviceInitStartMs;
       options.onEvent?.({ type: "model-ready" });
       onProgress({
         phase: "preparing",
@@ -511,6 +516,7 @@ export async function analyzeTender(
       });
     } catch (error) {
       deviceModelReady = false;
+      deviceInitMs = Date.now() - deviceInitStartMs;
       const detail =
         error instanceof Error ? error.message : "On-device model initialization failed";
       deviceModelError = detail;
@@ -562,6 +568,17 @@ export async function analyzeTender(
     let sectionTimedOut = false;
     let sectionError: string | undefined;
     const sectionStartMs = Date.now();
+    // Timing-only traces: model, outcome, status, duration and character
+    // counts. Never prompt, response or error text.
+    const attemptLog: AttemptTrace[] = [];
+    let promptChars: number | undefined;
+    let responseChars = 0;
+    const onAttempt = (trace: AttemptTrace) => attemptLog.push(trace);
+    const sectionTiming = () => ({
+      attemptLog,
+      ...(promptChars === undefined ? {} : { promptChars }),
+      responseChars,
+    });
     const generateSection = (candidate: GeminiModelName, signal?: AbortSignal) => {
       const cache = forcedCloudFallback ? cloudModels : models;
       let currentModel = cache.get(candidate);
@@ -575,16 +592,16 @@ export async function analyzeTender(
         cache.set(candidate, currentModel);
       }
       options.onEvent?.({ type: "request-started", section: index + 1, total: chunks.length });
-      return currentModel.generateContent(
-        buildPrompt(
-          chunk,
-          forcedCloudFallback ? "cloud" : initialPreference,
-          options.locale ?? "en",
-        ),
-        signal ? { signal } : undefined,
+      const prompt = buildPrompt(
+        chunk,
+        forcedCloudFallback ? "cloud" : initialPreference,
+        options.locale ?? "en",
       );
+      promptChars = prompt.length;
+      return currentModel.generateContent(prompt, signal ? { signal } : undefined);
     };
     const fallbackOptions = {
+      onAttempt,
       onRetry: ({
         modelName: nextModel,
         status,
@@ -660,7 +677,9 @@ export async function analyzeTender(
           detail: `Firebase reported cloud inference for section ${index + 1} (hybrid mode).`,
         });
       }
-      records.push(parseTenderResponse(result.response.text()));
+      const responseText = result.response.text();
+      responseChars += responseText.length;
+      records.push(parseTenderResponse(responseText));
     };
     const firstPassPreference = forcedCloudFallback ? "cloud" : initialPreference;
     if (forcedCloudFallback) {
@@ -806,11 +825,13 @@ export async function analyzeTender(
                         section: index + 1,
                         total: chunks.length,
                       });
+                      promptChars = localPrompt.length;
                       return localModel.generateContent(
                         localPrompt,
                         signal ? { signal } : undefined,
                       );
                     },
+                    { onAttempt },
                   );
                   recordResponse(localResult, true);
                   succeeded = true;
@@ -849,6 +870,7 @@ export async function analyzeTender(
           attempts: sectionAttempts,
           durationMs: Date.now() - sectionStartMs,
           timedOut: false,
+          ...sectionTiming(),
         });
         continue;
       }
@@ -861,6 +883,7 @@ export async function analyzeTender(
       durationMs: Date.now() - sectionStartMs,
       timedOut: sectionTimedOut,
       ...(sectionError ? { error: sectionError } : {}),
+      ...sectionTiming(),
     });
     options.onEvent?.({ type: "output-validated", section: index + 1, total: chunks.length });
   }
@@ -877,7 +900,8 @@ export async function analyzeTender(
     detail: "Verifying cited evidence",
   });
   const executionReport = buildExecutionReport(sectionTraces, Date.now() - analysisStartMs);
-  return mergeFindings(
+  const evidenceStartMs = Date.now();
+  const analysis = mergeFindings(
     pages,
     sourceLocations,
     format,
@@ -889,4 +913,23 @@ export async function analyzeTender(
     preference,
     executionReport,
   );
+  return withStageTimings(analysis, {
+    ...(deviceInitMs === undefined ? {} : { deviceInitMs }),
+    evidenceMs: Date.now() - evidenceStartMs,
+  });
+}
+
+/**
+ * Merges stage timings into an analysis's execution report. Analyses without a
+ * report (demo, legacy) are returned unchanged.
+ */
+export function withStageTimings(analysis: Analysis, stages: StageTimings): Analysis {
+  if (!analysis.executionReport) return analysis;
+  return {
+    ...analysis,
+    executionReport: {
+      ...analysis.executionReport,
+      stages: { ...analysis.executionReport.stages, ...stages },
+    },
+  };
 }

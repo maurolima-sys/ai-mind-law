@@ -157,7 +157,7 @@ import {
   pagesAnalysedWithoutOcr,
   pagesNeedingExternalOcr,
 } from "@/lib/services/ocrNormalize";
-import { analyzeTender } from "@/lib/services/tenderAnalysis";
+import { analyzeTender, withStageTimings } from "@/lib/services/tenderAnalysis";
 import {
   defaultPreferences,
   loadPreferences,
@@ -178,6 +178,7 @@ import {
   type Analysis,
   type DocumentRecord,
   type PageExtractionMethod,
+  type StageTimings,
   type DocumentFormat,
   type DocumentTextSource,
   type EvidenceMatch,
@@ -932,6 +933,8 @@ export function PocketMindApp({
     documentId?: string,
   ) {
     if (documentId) appendMonitor(documentId, { type: "text-started" });
+    const startedAt = performance.now();
+    const elapsed = () => Math.round(performance.now() - startedAt);
     if (format === "pdf") {
       const pages = await extractPdfText(fileToExtract, (completed, total) => {
         setProgressDetail(`Extracting text from page ${completed} of ${total}`);
@@ -943,6 +946,7 @@ export function PocketMindApp({
         sourceLocations: pages.map((_, index) => `Page ${index + 1}`),
         textSource: "pdfjs" as const,
         paginationVerified: true,
+        durationMs: elapsed(),
       };
     }
     setProgressDetail(
@@ -959,6 +963,7 @@ export function PocketMindApp({
       ...extracted,
       textSource: "browser" as const,
       paginationVerified: false,
+      durationMs: elapsed(),
     };
   }
 
@@ -1384,6 +1389,7 @@ export function PocketMindApp({
     paginated: boolean,
     locations: string[],
     pageExtractionMethods?: PageExtractionMethod[],
+    stageTimings: StageTimings = {},
   ) {
     if (!selectedDocument) {
       throw new Error("Choose a document before starting an analysis.");
@@ -1415,6 +1421,7 @@ export function PocketMindApp({
       setAnalysisAttempts((current) => ({ ...current, [documentId]: "failed" }));
       throw error;
     }
+    result = withStageTimings(result, stageTimings);
     const baseAnalysis =
       format === "pdf" && !paginated ? markUnpaginatedEvidenceUnverified(result) : result;
     const resolvedPageExtractionMethods =
@@ -1499,6 +1506,7 @@ export function PocketMindApp({
       let textSource: DocumentTextSource = "browser";
       let paginated = true;
       let pageExtractionMethods: PageExtractionMethod[];
+      const stageTimings: StageTimings = {};
       if (selectedDocument.source === "demo") {
         appendMonitor(selectedDocument.id, { type: "sample-text" });
         pages = selectedDocument.pages;
@@ -1529,6 +1537,7 @@ export function PocketMindApp({
             extractionMethodsFor(textSource, pages.length);
         } else {
           const extracted = await extractLocalDocument(file, format, selectedDocument.id);
+          stageTimings.extractMs = extracted.durationMs;
           pages = extracted.pages;
           locations = extracted.sourceLocations;
           textSource = extracted.textSource;
@@ -1580,7 +1589,14 @@ export function PocketMindApp({
         setDocumentTextSources((current) => ({ ...current, [selectedDocument.id]: textSource }));
         setDocumentPagination((current) => ({ ...current, [selectedDocument.id]: paginated }));
       }
-      await analyzePages(pages, textSource, paginated, locations, pageExtractionMethods);
+      await analyzePages(
+        pages,
+        textSource,
+        paginated,
+        locations,
+        pageExtractionMethods,
+        stageTimings,
+      );
     } catch (error) {
       setMonitorStatus(selectedDocument.id, "failed");
       reportAnalysisError(error, "Analysis could not be completed.");
@@ -1659,7 +1675,9 @@ export function PocketMindApp({
         `Sending the PDF to LlamaParse to process ${targetPages.length} sparse pages`,
       );
       appendMonitor(selectedDocument.id, { type: "ocr-started" });
+      const ocrStartedAt = performance.now();
       const result = await runExternalOcr(file, true, targetPages);
+      const ocrMs = Math.round(performance.now() - ocrStartedAt);
       if (!result.pages.some((page) => page.trim())) {
         throw new Error("LlamaParse returned no text for this PDF.");
       }
@@ -1697,7 +1715,9 @@ export function PocketMindApp({
       setProgressDetail("Analyzing extracted text with Firebase AI Logic");
       const sourceLocations =
         selectedDocument.sourceLocations ?? mergedPages.map((_, index) => `Page ${index + 1}`);
-      await analyzePages(mergedPages, "pdfjs", true, sourceLocations, mergedExtractionMethods);
+      await analyzePages(mergedPages, "pdfjs", true, sourceLocations, mergedExtractionMethods, {
+        ocrMs,
+      });
     } catch (error) {
       setMonitorStatus(selectedDocument.id, "failed");
       reportAnalysisError(error, "External text extraction could not be completed.");

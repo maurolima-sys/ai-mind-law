@@ -18,7 +18,10 @@ import { PocketMindApp, ProcessingScreen } from "@/components/pocketmind/PocketM
 
 const mocks = vi.hoisted(() => ({ analyzeTender: vi.fn() }));
 vi.mock("@/lib/buildInfo", () => ({ buildLabel: () => "test build" }));
-vi.mock("@/lib/services/tenderAnalysis", () => ({ analyzeTender: mocks.analyzeTender }));
+vi.mock("@/lib/services/tenderAnalysis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/services/tenderAnalysis")>()),
+  analyzeTender: mocks.analyzeTender,
+}));
 vi.mock("@/lib/services/firebaseAi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/services/firebaseAi")>()),
   isFirebaseConfigured: () => false,

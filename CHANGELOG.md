@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — pipeline timing instrumentation (G5 in `docs/PERFORMANCE_DIAGNOSIS.md`)
+
+- `generateWithModelFallback` accepts `onAttempt` and reports each request as `{ model, outcome, status?, durationMs }` (outcomes: `success`, `timeout`, `http-error`, `quota-exhausted`, `quota-skipped`, `error`; on-device attempts use model `on-device`).
+- `SectionTrace` gains `attemptLog`, `promptChars` and `responseChars` (character counts only); `ExecutionReport` gains `stages` with `extractMs`, `ocrMs`, `deviceInitMs` and `evidenceMs`. All fields are optional, so stored analyses stay valid.
+- No prompt, response, error or document text is recorded — only models, outcomes, HTTP statuses, durations and counts.
+- Tests: `src/test/pipeline-timing.test.ts`.
+
 ### Fixed
 
 - Processing navigation now resets scroll after the new screen has completed layout and disables native history scroll restoration, preventing old `/processing?doc=…` positions from returning on revisit.

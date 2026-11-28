@@ -100,6 +100,18 @@ export interface Risk {
 
 export type SectionInferenceSource = "ON_DEVICE" | "IN_CLOUD" | "CLOUD_FALLBACK";
 
+/** Outcome of one model request. Never carries prompt, response or error text. */
+export type AttemptOutcome =
+  "success" | "timeout" | "http-error" | "quota-exhausted" | "quota-skipped" | "error";
+
+export interface AttemptTrace {
+  /** Gemini model id, or "on-device" for Chrome's local model. */
+  model: string;
+  outcome: AttemptOutcome;
+  status?: number;
+  durationMs: number;
+}
+
 export interface SectionTrace {
   section: number;
   total: number;
@@ -108,6 +120,20 @@ export interface SectionTrace {
   durationMs: number;
   timedOut: boolean;
   error?: string;
+  /** Every request made for this section, in order. */
+  attemptLog?: AttemptTrace[];
+  /** Character count of the last prompt sent for this section (count only, no text). */
+  promptChars?: number;
+  /** Total character count of accepted responses for this section (count only, no text). */
+  responseChars?: number;
+}
+
+/** Wall-clock time of the pipeline stages outside per-section inference. */
+export interface StageTimings {
+  extractMs?: number;
+  ocrMs?: number;
+  deviceInitMs?: number;
+  evidenceMs?: number;
 }
 
 export interface ExecutionReport {
@@ -118,6 +144,7 @@ export interface ExecutionReport {
   cloudFallbackSections: number;
   totalDurationMs: number;
   sections: SectionTrace[];
+  stages?: StageTimings;
 }
 
 export interface Analysis {
