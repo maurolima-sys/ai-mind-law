@@ -7,7 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
-### Added — pipeline timing instrumentation (G5 in `docs/PERFORMANCE_DIAGNOSIS.md`)
+### Changed — remember the cloud model that answered (G2 in `docs/PERFORMANCE_DIAGNOSIS.md`)
+
+- In a multi-section analysis, later sections now start the Gemini fallback chain at the model that last answered, instead of retrying a model that already failed. In production a hybrid run spent about 60–70 s per section on Gemini 3.8 Flash (timeout) and 3.6 Flash (HTTP 500) before 3.5 Flash-Lite answered.
+- `generateWithModelFallback` accepts `firstModel`. Earlier models move to the end of the chain as a last resort, so a remembered model that starts failing can still fall back. Per-attempt timeouts, the 180 s section budget and the daily-quota circuit breaker are unchanged.
+- Tests: `src/test/sticky-fallback-model.test.ts`.
+
+### Added — pipeline timing instrumentation (G5 in `docs/PERFORMANCE_DIAGNOSIS.md`, `947f22e`)
 
 - `generateWithModelFallback` accepts `onAttempt` and reports each request as `{ model, outcome, status?, durationMs }` (outcomes: `success`, `timeout`, `http-error`, `quota-exhausted`, `quota-skipped`, `error`; on-device attempts use model `on-device`).
 - `SectionTrace` gains `attemptLog`, `promptChars` and `responseChars` (character counts only); `ExecutionReport` gains `stages` with `extractMs`, `ocrMs`, `deviceInitMs` and `evidenceMs`. All fields are optional, so stored analyses stay valid.
