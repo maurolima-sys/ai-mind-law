@@ -553,7 +553,7 @@
   firebase_app_check_token_error:
     "Firebase rejected its security token, so live analysis could not be completed. Reload and try again, or use Sample mode. If it persists, ask the deployment administrator to verify the reCAPTCHA Enterprise site key, allowed domain, and Firebase App Check registration; changes to VITE_* settings require a new build and deployment.",
   firebase_app_check_throttled_error:
-    "Firebase App Check is temporarily blocking requests after a previous authentication failure. Cloud analysis is unavailable for up to 24 hours. Use on-device mode, or ask the deployment administrator to verify the App Check registration and reCAPTCHA Enterprise site key.",
+    "Firebase App Check is blocking cloud requests in this browser after an earlier failed security check, for up to 24 hours. Try a new private (incognito) window or another browser, or switch to on-device mode, which does not need App Check. If it keeps happening in a fresh window, ask the deployment administrator to check the App Check registration and reCAPTCHA Enterprise site key.",
   on_device_init_timeout_error:
     "Chrome did not finish preparing its on-device model within 60 seconds without progress. Use supported desktop Chrome and keep this page open while the model downloads. This attempt did not send extracted text to Firebase's cloud service.",
   on_device_generation_timeout_error:

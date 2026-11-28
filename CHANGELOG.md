@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — monitor "back" after a finished run, and App Check lockout guidance
+
+- After a completed analysis, the monitor's header link said "← Back to Processing" and went to `/processing`. It now reads "← View analysis results" and opens the finished analysis (`MonitorBackLink`). While a run is in progress, failed or cancelled, it still goes back to Processing, now with `?doc=<id>`.
+- The App Check lockout message (en/pt/es) now says what a person can do: try a new private window or another browser, or switch to on-device mode, which does not need App Check. In production, a browser that had failed one App Check exchange kept failing, while a fresh private window completed a Cloud AI analysis (54 findings in 1 min 31 s, answered by `gemini-4-hydrogen`).
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: the quick start selects Cloud AI directly on the Processing screen (the Settings step was unnecessary), explains the lockout and its workarounds, and records the 2026-11-28 production cloud run.
+- Tests: `src/test/monitor-back-link.test.tsx`.
+
 ### Fixed — tiny sections cost a model call each, and stalled on-device analysis
 
 - Heading detection split documents into many tiny sections, such as a cover-letter title alone (31 characters in `request_for_proposal.pdf`). Each section is one model call. The on-device model was seen stalling for the full 180 s on such near-empty input, and a section that small is below the split-and-retry minimum.
