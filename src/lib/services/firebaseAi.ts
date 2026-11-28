@@ -15,7 +15,7 @@ import { loadByokConfig, hashByokConfig, type ByokFirebaseConfig } from "@/lib/b
 import type { AiProvider } from "@/lib/preferences";
 
 export const PRIMARY_GEMINI_MODEL = "gemini-3.8-flash";
-export const SECONDARY_GEMINI_MODEL = "gemini-3.6-flash";
+export const SECONDARY_GEMINI_MODEL = "gemini-4-hydrogen";
 export const TERTIARY_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export const GEMINI_MODEL_FALLBACK_CHAIN = [
@@ -318,7 +318,7 @@ export function geminiModelLabel(modelName: string): string {
     case PRIMARY_GEMINI_MODEL:
       return "Gemini 3.8 Flash";
     case SECONDARY_GEMINI_MODEL:
-      return "Gemini 3.6 Flash";
+      return "Gemini 4 Hydrogen";
     case TERTIARY_GEMINI_MODEL:
       return "Gemini 3.5 Flash-Lite";
     default:

@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — Gemini 4 Hydrogen replaces Gemini 3.6 Flash in the fallback chain
+
+- The cloud fallback chain is now `gemini-3.8-flash` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite`. The Firebase AI Logic model catalog lists `gemini-3.8-flash` as the replacement for `gemini-3.6-flash` (shut down on the Agent Platform API on 2026-11-19), and production hybrid runs saw `gemini-3.6-flash` return HTTP 500 in every section. `gemini-4-hydrogen` is stable (released 2026-11-12) and does not require billing.
+- Monitor and retry messages now show "Gemini 4 Hydrogen". Chain order, timeouts and budgets are unchanged.
+
 ### Changed — remember the cloud model that answered (G2 in `docs/PERFORMANCE_DIAGNOSIS.md`)
 
 - In a multi-section analysis, later sections now start the Gemini fallback chain at the model that last answered, instead of retrying a model that already failed. In production a hybrid run spent about 60–70 s per section on Gemini 3.8 Flash (timeout) and 3.6 Flash (HTTP 500) before 3.5 Flash-Lite answered.
