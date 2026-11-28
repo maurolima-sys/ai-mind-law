@@ -233,8 +233,11 @@ describe("parseTenderResponse", () => {
   });
 
   it("starts separate chunks at numbered procurement sections and keeps heading context", () => {
-    const text =
-      "Introductory notice.\nSECTION 1: GENERAL INFORMATION\nContact the procurement officer.\nSECTION 2: SUBMITTAL REQUIREMENTS\nSubmit the signed proposal and references.";
+    // Each section is longer than MIN_SECTION_CHARACTERS so none is merged.
+    const intro = "Introductory notice. ".repeat(30);
+    const general = "Contact the procurement officer. ".repeat(20);
+    const submittal = "Submit the signed proposal and references. ".repeat(15).trim();
+    const text = `${intro}\nSECTION 1: GENERAL INFORMATION\n${general}\nSECTION 2: SUBMITTAL REQUIREMENTS\n${submittal}`;
     const chunks = chunkTenderText([text], ["Page 1"], 1_000);
 
     expect(chunks.map((chunk) => chunk.heading)).toEqual([

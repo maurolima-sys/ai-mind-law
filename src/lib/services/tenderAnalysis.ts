@@ -75,6 +75,59 @@ export type AnalysisProgressEvent =
 export const MAX_CHUNK_CHARACTERS = 16_000;
 export const ON_DEVICE_CHUNK_CHARACTERS = 4_000;
 const MIN_ON_DEVICE_SPLIT_CHARACTERS = 128;
+/**
+ * Sections shorter than this (for example a cover-letter title before the first
+ * heading) are merged into a neighbouring section. Analysing them alone costs a
+ * full model call for almost no text, and the on-device model has been seen to
+ * stall on such near-empty input.
+ */
+export const MIN_SECTION_CHARACTERS = 500;
+
+function chunkLength(chunk: Chunk): number {
+  return chunk.pages.reduce((total, page) => total + page.text.length, 0);
+}
+
+const MAX_MERGED_HEADING_CHARACTERS = 240;
+
+function joinHeadings(...headings: Array<string | undefined>): string {
+  const joined = headings.filter(Boolean).join(" · ");
+  return joined.length > MAX_MERGED_HEADING_CHARACTERS
+    ? `${joined.slice(0, MAX_MERGED_HEADING_CHARACTERS - 1)}…`
+    : joined;
+}
+
+function mergeTinyChunks(chunks: Chunk[], maxChunkCharacters: number): Chunk[] {
+  const merged = [...chunks];
+  for (let index = 0; index < merged.length;) {
+    const chunk = merged[index]!;
+    const length = chunkLength(chunk);
+    if (length >= MIN_SECTION_CHARACTERS || merged.length === 1) {
+      index++;
+      continue;
+    }
+    const next = merged[index + 1];
+    if (next && length + chunkLength(next) <= maxChunkCharacters) {
+      const heading = joinHeadings(chunk.heading, next.heading);
+      merged.splice(index, 2, {
+        pages: [...chunk.pages, ...next.pages],
+        ...(heading ? { heading } : {}),
+      });
+      continue;
+    }
+    const previous = merged[index - 1];
+    if (previous && length + chunkLength(previous) <= maxChunkCharacters) {
+      const heading = joinHeadings(previous.heading, chunk.heading);
+      merged.splice(index - 1, 2, {
+        pages: [...previous.pages, ...chunk.pages],
+        ...(heading ? { heading } : {}),
+      });
+      index = Math.max(0, index - 1);
+      continue;
+    }
+    index++;
+  }
+  return merged;
+}
 
 function detectHeading(line: string): boolean {
   const value = line.trim();
@@ -160,7 +213,7 @@ export function chunkTenderText(
     currentLength += unit.text.length;
   }
   if (current.pages.length > 0) chunks.push(current);
-  return chunks;
+  return mergeTinyChunks(chunks, maxChunkCharacters);
 }
 
 function splitOversizedChunk(chunk: Chunk): [Chunk, Chunk] | undefined {
