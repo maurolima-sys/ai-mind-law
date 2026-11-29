@@ -7,6 +7,16 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — dark theme contrast and access
+
+- Replaced fixed white UI surfaces and fixed dark text with the existing theme tokens, added dark semantic surfaces for status panels, and made the guided-analysis card adapt to dark mode. Added a persistent light/dark control in the top bar so either appearance can be selected from any screen.
+- Tests: `src/test/workspace-search.test.tsx`.
+
+### Improved — workspace header controls
+
+- The workspace search now opens with Ctrl+K / ⌘K, searches across documents, extracted text, project names, requirements and risks, and opens a selected result. Escape clears a focused search; Firebase status closes with Escape or a click outside, and its control exposes dialog state to assistive technology.
+- Tests: `src/test/workspace-search.test.tsx`.
+
 ### Added — selectable dark theme
 
 - Settings now offers light, dark and device-driven appearance. The choice is saved with browser preferences and applied across shared interface colour tokens; device changes are followed while the system option is active. Added English, Portuguese and Spanish labels.

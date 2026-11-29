@@ -30,6 +30,7 @@ import {
   Maximize2,
   Minimize2,
   MoreHorizontal,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
@@ -42,6 +43,7 @@ import {
   ShieldCheck,
   Sliders,
   Sparkles,
+  Sun,
   Table2,
   Trash2,
   Upload,
@@ -234,10 +236,6 @@ function pathToScreen(pathname: string): Screen {
 type ProcessingChoice = "demo" | InferencePreference;
 type ExternalOcrAvailability = "checking" | "enabled" | "disabled" | "error";
 type FindingKind = "Requirement" | "Deadline" | "Specification" | "Risk" | "Missing information";
-
-function isMacPlatform(): boolean {
-  return typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
-}
 
 function extractionMethodsFor(
   source: DocumentTextSource,
@@ -496,6 +494,7 @@ export function PocketMindApp({
   const [cloudResponseReceived, setCloudResponseReceived] = useState(false);
   const [progressDetail, setProgressDetail] = useState("");
   const [firebasePopoverOpen, setFirebasePopoverOpen] = useState(false);
+  const [workspacePopoverOpen, setWorkspacePopoverOpen] = useState(false);
   const screenRef = useRef(screen);
   const selectedDocumentIdRef = useRef(selectedDocumentId);
   screenRef.current = screen;
@@ -578,11 +577,9 @@ export function PocketMindApp({
 
   useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        searchInputRef.current?.focus();
-      } else if (event.key === "Escape") {
+      if (event.key === "Escape") {
         if (firebasePopoverOpen) setFirebasePopoverOpen(false);
+        if (workspacePopoverOpen) setWorkspacePopoverOpen(false);
         if (searchInputRef.current && searchInputRef.current === document.activeElement && search) {
           setSearch("");
           searchInputRef.current.blur();
@@ -591,18 +588,23 @@ export function PocketMindApp({
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [firebasePopoverOpen, search]);
+  }, [firebasePopoverOpen, search, workspacePopoverOpen]);
 
   useEffect(() => {
-    if (!firebasePopoverOpen) return;
+    if (!firebasePopoverOpen && !workspacePopoverOpen) return;
     function onPointerDown(event: PointerEvent) {
-      if (event.target instanceof Element && !event.target.closest(".pm-firebase-popover-anchor")) {
-        setFirebasePopoverOpen(false);
+      if (event.target instanceof Element) {
+        if (!event.target.closest(".pm-firebase-popover-anchor")) {
+          setFirebasePopoverOpen(false);
+        }
+        if (!event.target.closest(".pm-workspace-menu-anchor")) {
+          setWorkspacePopoverOpen(false);
+        }
       }
     }
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
-  }, [firebasePopoverOpen]);
+  }, [firebasePopoverOpen, workspacePopoverOpen]);
 
   useEffect(() => {
     try {
@@ -758,6 +760,11 @@ export function PocketMindApp({
     setAnalysisRunStatus(documentId, status, result, errorMessage);
   }
   const analysis = selectedDocument?.analysis;
+  const isDarkTheme =
+    preferences.theme === "dark" ||
+    (preferences.theme === "system" &&
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-color-scheme: dark)").matches === true);
   const firebaseConfigured = isFirebaseConfigured();
   const firebaseStatusLabel = !firebaseConfigured
     ? t("firebase_not_configured")
@@ -1505,6 +1512,17 @@ export function PocketMindApp({
     setEvidenceCloudConsent(false);
   }
 
+  function toggleTheme() {
+    const nextTheme = isDarkTheme ? "light" : "dark";
+    const nextPreferences = { ...preferences, theme: nextTheme as PocketMindPreferences["theme"] };
+    try {
+      savePreferences(nextPreferences);
+    } catch {
+      // The theme still changes for this session if local storage is unavailable.
+    }
+    setPreferences(nextPreferences);
+  }
+
   async function checkExternalOcrStatus() {
     setExternalOcrAvailability("checking");
     try {
@@ -2085,9 +2103,7 @@ export function PocketMindApp({
               onChange={(event) => setSearch(event.currentTarget.value)}
               placeholder={t("search_placeholder")}
               aria-label={t("search_aria")}
-              aria-keyshortcuts="Control+K Meta+K"
             />
-            <kbd className="pm-kbd">{isMacPlatform() ? "⌘K" : "Ctrl K"}</kbd>
             {search && (
               <button type="button" onClick={() => setSearch("")} aria-label={t("search_clear")}>
                 <X size={15} />
@@ -2096,6 +2112,20 @@ export function PocketMindApp({
           </label>
           <div className="pm-topbar-right">
             <LanguageSelector />
+            <button
+              type="button"
+              className="pm-theme-toggle pm-icon-tooltip"
+              aria-label={t(isDarkTheme ? "theme_switch_light" : "theme_switch_dark")}
+              aria-pressed={isDarkTheme}
+              data-tooltip={t(isDarkTheme ? "theme_switch_light" : "theme_switch_dark")}
+              onClick={toggleTheme}
+            >
+              {isDarkTheme ? (
+                <Sun size={16} aria-hidden="true" />
+              ) : (
+                <Moon size={16} aria-hidden="true" />
+              )}
+            </button>
             <div className="pm-firebase-popover-anchor">
               <button
                 type="button"
@@ -2172,15 +2202,61 @@ export function PocketMindApp({
                 </div>
               )}
             </div>
-            <div
-              className="pm-user-pill"
-              title={`${t("sidebar_user_workspace")} — ${t("sidebar_user_session")}`}
-            >
-              <div className="pm-avatar pm-avatar--small">PM</div>
-              <div className="pm-user-text">
-                <strong>{t("sidebar_user_workspace")}</strong>
-                <small>{t("sidebar_user_session")}</small>
-              </div>
+            <div className="pm-workspace-menu-anchor">
+              <button
+                type="button"
+                className="pm-user-pill"
+                title={`${t("sidebar_user_workspace")} — ${t("sidebar_user_session")}`}
+                aria-label={t("workspace_menu_open")}
+                aria-expanded={workspacePopoverOpen}
+                aria-haspopup="dialog"
+                aria-controls="pm-workspace-menu"
+                onClick={() => setWorkspacePopoverOpen((open) => !open)}
+              >
+                <span className="pm-avatar pm-avatar--small">PM</span>
+                <span className="pm-user-text">
+                  <strong>{t("sidebar_user_workspace")}</strong>
+                  <small>{t("sidebar_user_session")}</small>
+                </span>
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+              {workspacePopoverOpen && (
+                <div
+                  id="pm-workspace-menu"
+                  className="pm-workspace-menu"
+                  role="dialog"
+                  aria-label={t("workspace_menu_title")}
+                >
+                  <div className="pm-workspace-menu-heading">
+                    <span className="pm-avatar pm-avatar--small">PM</span>
+                    <span className="pm-user-text">
+                      <strong>{t("sidebar_user_workspace")}</strong>
+                      <small>{t("sidebar_user_session")}</small>
+                    </span>
+                  </div>
+                  <p>{t("workspace_menu_description")}</p>
+                  <button
+                    type="button"
+                    className="pm-workspace-menu-action"
+                    onClick={() => {
+                      setWorkspacePopoverOpen(false);
+                      setScreen("settings");
+                    }}
+                  >
+                    <Settings size={15} aria-hidden="true" /> {t("sidebar_nav_settings")}
+                  </button>
+                  <button
+                    type="button"
+                    className="pm-workspace-menu-action"
+                    onClick={() => {
+                      setWorkspacePopoverOpen(false);
+                      setScreen("integrations");
+                    }}
+                  >
+                    <BrainCircuit size={15} aria-hidden="true" /> {t("sidebar_nav_integrations")}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
@@ -2229,6 +2305,13 @@ export function PocketMindApp({
                             setSearch("");
                             setSelectedDocumentId(document.id);
                             selectedDocumentIdRef.current = document.id;
+                            setCloudConsent(false);
+                            setEvidenceCloudConsent(false);
+                            setSelectedEvidenceId("");
+                            setSelectedRequirementId(null);
+                            setActiveExcerpt(null);
+                            setActivePage(1);
+                            setActiveFinding("all");
                             setScreen(document.analysis ? "analysis" : "processing");
                           }}
                         >
@@ -2249,7 +2332,7 @@ export function PocketMindApp({
                           type="button"
                           key={project.id}
                           onClick={() => {
-                            setSearch("");
+                            setSearch(project.name);
                             setScreen("projects");
                           }}
                         >
@@ -2271,6 +2354,10 @@ export function PocketMindApp({
                             setSelectedDocumentId(documentId);
                             selectedDocumentIdRef.current = documentId;
                             setActiveFinding("risk");
+                            setSelectedRequirementId(null);
+                            setSelectedEvidenceId("");
+                            setActiveExcerpt(null);
+                            setActivePage(1);
                             setScreen("analysis");
                           }}
                         >
@@ -2295,6 +2382,10 @@ export function PocketMindApp({
                               setSelectedDocumentId(documentId);
                               selectedDocumentIdRef.current = documentId;
                               setSelectedRequirementId(requirement.id);
+                              setSelectedEvidenceId("");
+                              setActiveExcerpt(null);
+                              setActivePage(1);
+                              setActiveFinding("all");
                               setScreen("analysis");
                             }}
                           >

@@ -198,6 +198,7 @@ export const es: Translations = {
   mode_hybrid: "Híbrido · dispositivo + nube",
   mode_demo: "Modo demostración",
   mode_not_analyzed: "No analizado",
+  mode_analyzed: "Analizado",
   mode_source_unknown: "Origen de inferencia no registrado",
 
   sidebar_workspace: "Espacio de trabajo",
@@ -205,6 +206,9 @@ export const es: Translations = {
   sidebar_privacy_note: "El uso de la nube siempre es explícito.",
   sidebar_user_workspace: "Espacio de contratación pública",
   sidebar_user_session: "Espacio de trabajo local del navegador",
+  workspace_menu_open: "Abrir menú del espacio de trabajo",
+  workspace_menu_title: "Opciones del espacio de trabajo",
+  workspace_menu_description: "Tus documentos permanecen en este espacio de trabajo del navegador.",
 
   search_placeholder: "Buscar documentos, requisitos, riesgos...",
   search_aria: "Buscar en el espacio de trabajo",
@@ -914,6 +918,8 @@ export const es: Translations = {
   settings_theme_system: "Usar configuración del dispositivo",
   settings_theme_light: "Claro",
   settings_theme_dark: "Oscuro",
+  theme_switch_dark: "Activar tema oscuro",
+  theme_switch_light: "Activar tema claro",
   settings_processing_label: "Modo de procesamiento predeterminado",
   settings_processing_detail:
     "Se aplica al iniciar un documento nuevo. Nube e híbrido aún requieren consentimiento por sesión.",

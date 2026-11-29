@@ -45,6 +45,8 @@
   card: #ffffff;
 ```
 
+Dark appearance uses the `.dark` theme scope already defined in `src/styles.css`. UI surfaces must use `--background`, `--card`, `--secondary`, `--popover`, and the `--pm-*` semantic tokens so light-only surfaces do not remain white. Document page previews may retain a paper background where that represents the source document itself.
+
 ### Rules
 
 - **Never** use purple/violet gradients or cyan-on-dark — these are AI palette slop

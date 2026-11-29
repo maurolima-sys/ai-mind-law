@@ -194,6 +194,7 @@
   mode_hybrid: "Hybrid · on-device + cloud",
   mode_demo: "Demo mode",
   mode_not_analyzed: "Not analyzed",
+  mode_analyzed: "Analyzed",
   mode_source_unknown: "Inference source not recorded",
 
   // ── Sidebar ──────────────────────────────────────────────────────────────────
@@ -202,6 +203,9 @@
   sidebar_privacy_note: "Cloud use is always explicit.",
   sidebar_user_workspace: "Procurement workspace",
   sidebar_user_session: "Local browser workspace",
+  workspace_menu_open: "Open workspace menu",
+  workspace_menu_title: "Workspace options",
+  workspace_menu_description: "Your documents stay in this browser workspace.",
 
   // ── Topbar ───────────────────────────────────────────────────────────────────
   search_placeholder: "Search documents, requirements, risks...",
@@ -928,6 +932,8 @@
   settings_theme_system: "Use device setting",
   settings_theme_light: "Light",
   settings_theme_dark: "Dark",
+  theme_switch_dark: "Switch to dark theme",
+  theme_switch_light: "Switch to light theme",
   settings_processing_label: "Default processing mode",
   settings_processing_detail:
     "Applied when a new document starts. Cloud and hybrid still require per-session consent.",
