@@ -156,8 +156,8 @@ describe("compliance matrix labels", () => {
   it("shows the requirement count once, not duplicated", () => {
     const { container } = renderScreen();
     const text = container.textContent ?? "";
-    expect(text).not.toMatch(/\b2\s+2 requirements/);
-    expect(screen.getAllByText(/2 requirements/).length).toBeGreaterThan(0);
+    expect(text).not.toMatch(/\b2\s+2 of/);
+    expect(screen.getAllByText(/2 of 2/).length).toBeGreaterThan(0);
   });
 
   it("uses four columns with the review controls in the last one", () => {
@@ -201,7 +201,7 @@ describe("compliance matrix labels", () => {
     expect(within(row).queryByText("Eligibility")).toBeNull();
     // Evidence text is never translated.
     expect(screen.getByText('"source"')).toBeTruthy();
-    expect(screen.getByText("2 requisitos")).toBeTruthy();
+    expect(screen.getByText(/2 de 2/)).toBeTruthy();
   });
 });
 

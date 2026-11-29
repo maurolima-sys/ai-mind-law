@@ -129,6 +129,15 @@ describe("workspace header controls", () => {
     expect(screen.queryByRole("dialog", { name: "Workspace options" })).not.toBeInTheDocument();
   });
 
+  it("keeps Sample Studio as a non-interactive studio identity", async () => {
+    renderApp();
+    const studioIdentity = await screen.findByText("Sample Studio");
+
+    expect(studioIdentity.closest("button")).toBeNull();
+    fireEvent.click(studioIdentity);
+    expect(screen.queryByRole("dialog", { name: "Workspace options" })).not.toBeInTheDocument();
+  });
+
   it("switches directly between dark and light themes from the header", async () => {
     renderApp();
     fireEvent.click(await screen.findByRole("button", { name: "Switch to dark theme" }));
