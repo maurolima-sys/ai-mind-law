@@ -30,6 +30,7 @@ import {
   Maximize2,
   Minimize2,
   MoreHorizontal,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   PanelRightClose,
@@ -42,6 +43,7 @@ import {
   ShieldCheck,
   Sliders,
   Sparkles,
+  Sun,
   Table2,
   Trash2,
   Upload,
@@ -444,6 +446,7 @@ export function PocketMindApp({
   }
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
   const [search, setSearch] = useState("");
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [questionDraftsByDocumentId, setQuestionDraftsByDocumentId] = useState<
     Record<string, string>
   >({});
@@ -491,6 +494,7 @@ export function PocketMindApp({
   const [cloudResponseReceived, setCloudResponseReceived] = useState(false);
   const [progressDetail, setProgressDetail] = useState("");
   const [firebasePopoverOpen, setFirebasePopoverOpen] = useState(false);
+  const [workspacePopoverOpen, setWorkspacePopoverOpen] = useState(false);
   const screenRef = useRef(screen);
   const selectedDocumentIdRef = useRef(selectedDocumentId);
   screenRef.current = screen;
@@ -553,6 +557,54 @@ export function PocketMindApp({
       setPreferencesError(`Preferences could not be loaded. ${detail}`);
     }
   }, [configuredDefaultMode]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const systemPreference = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      const dark =
+        preferences.theme === "dark" ||
+        (preferences.theme === "system" && systemPreference.matches);
+      root.classList.toggle("dark", dark);
+      root.style.colorScheme = dark ? "dark" : "light";
+    };
+
+    applyTheme();
+    if (preferences.theme !== "system") return;
+    systemPreference.addEventListener("change", applyTheme);
+    return () => systemPreference.removeEventListener("change", applyTheme);
+  }, [preferences.theme]);
+
+  useEffect(() => {
+    function onKeyDown(event: globalThis.KeyboardEvent) {
+      if (event.key === "Escape") {
+        if (firebasePopoverOpen) setFirebasePopoverOpen(false);
+        if (workspacePopoverOpen) setWorkspacePopoverOpen(false);
+        if (searchInputRef.current && searchInputRef.current === document.activeElement && search) {
+          setSearch("");
+          searchInputRef.current.blur();
+        }
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [firebasePopoverOpen, search, workspacePopoverOpen]);
+
+  useEffect(() => {
+    if (!firebasePopoverOpen && !workspacePopoverOpen) return;
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Element) {
+        if (!event.target.closest(".pm-firebase-popover-anchor")) {
+          setFirebasePopoverOpen(false);
+        }
+        if (!event.target.closest(".pm-workspace-menu-anchor")) {
+          setWorkspacePopoverOpen(false);
+        }
+      }
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [firebasePopoverOpen, workspacePopoverOpen]);
 
   useEffect(() => {
     try {
@@ -708,6 +760,11 @@ export function PocketMindApp({
     setAnalysisRunStatus(documentId, status, result, errorMessage);
   }
   const analysis = selectedDocument?.analysis;
+  const isDarkTheme =
+    preferences.theme === "dark" ||
+    (preferences.theme === "system" &&
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-color-scheme: dark)").matches === true);
   const firebaseConfigured = isFirebaseConfigured();
   const firebaseStatusLabel = !firebaseConfigured
     ? t("firebase_not_configured")
@@ -734,6 +791,56 @@ export function PocketMindApp({
       );
     return matchesTab && matchesSearch;
   });
+  const workspaceSearch = search.trim().toLocaleLowerCase();
+  const matchingSearchDocuments = workspaceSearch
+    ? documents.filter((document) =>
+        [document.name, document.project ?? "", ...document.pages].some((value) =>
+          value.toLocaleLowerCase().includes(workspaceSearch),
+        ),
+      )
+    : [];
+  const matchingSearchProjects = workspaceSearch
+    ? projects.filter((project) =>
+        [project.name, project.description].some((value) =>
+          value.toLocaleLowerCase().includes(workspaceSearch),
+        ),
+      )
+    : [];
+  const matchingSearchRisks = workspaceSearch
+    ? documents.flatMap((document) =>
+        (document.analysis?.risks ?? [])
+          .filter((risk) =>
+            [document.name, risk.title, risk.explanation, risk.evidence.excerpt ?? ""].some(
+              (value) => value.toLocaleLowerCase().includes(workspaceSearch),
+            ),
+          )
+          .map((risk) => ({ documentId: document.id, documentName: document.name, risk })),
+      )
+    : [];
+  const matchingSearchRequirements = workspaceSearch
+    ? documents.flatMap((document) =>
+        (document.analysis?.requirements ?? [])
+          .filter((requirement) =>
+            [
+              document.name,
+              requirement.description,
+              requirement.category,
+              requirement.evidence.excerpt ?? "",
+            ].some((value) => value.toLocaleLowerCase().includes(workspaceSearch)),
+          )
+          .map((requirement) => ({
+            documentId: document.id,
+            documentName: document.name,
+            requirement,
+          })),
+      )
+    : [];
+  const workspaceSearchHasResults = Boolean(
+    matchingSearchDocuments.length ||
+    matchingSearchProjects.length ||
+    matchingSearchRisks.length ||
+    matchingSearchRequirements.length,
+  );
   const requirements = analysis?.requirements ?? [];
   const selectedRequirement =
     requirements.find((requirement) => requirement.id === selectedRequirementId) ?? requirements[0];
@@ -1405,6 +1512,17 @@ export function PocketMindApp({
     setEvidenceCloudConsent(false);
   }
 
+  function toggleTheme() {
+    const nextTheme = isDarkTheme ? "light" : "dark";
+    const nextPreferences = { ...preferences, theme: nextTheme as PocketMindPreferences["theme"] };
+    try {
+      savePreferences(nextPreferences);
+    } catch {
+      // The theme still changes for this session if local storage is unavailable.
+    }
+    setPreferences(nextPreferences);
+  }
+
   async function checkExternalOcrStatus() {
     setExternalOcrAvailability("checking");
     try {
@@ -1980,12 +2098,12 @@ export function PocketMindApp({
           <label className="pm-search">
             <Search size={17} aria-hidden="true" />
             <input
+              ref={searchInputRef}
               value={search}
               onChange={(event) => setSearch(event.currentTarget.value)}
               placeholder={t("search_placeholder")}
               aria-label={t("search_aria")}
             />
-            <kbd className="pm-kbd">⌘K</kbd>
             {search && (
               <button type="button" onClick={() => setSearch("")} aria-label={t("search_clear")}>
                 <X size={15} />
@@ -1994,12 +2112,28 @@ export function PocketMindApp({
           </label>
           <div className="pm-topbar-right">
             <LanguageSelector />
+            <button
+              type="button"
+              className="pm-theme-toggle pm-icon-tooltip"
+              aria-label={t(isDarkTheme ? "theme_switch_light" : "theme_switch_dark")}
+              aria-pressed={isDarkTheme}
+              data-tooltip={t(isDarkTheme ? "theme_switch_light" : "theme_switch_dark")}
+              onClick={toggleTheme}
+            >
+              {isDarkTheme ? (
+                <Sun size={16} aria-hidden="true" />
+              ) : (
+                <Moon size={16} aria-hidden="true" />
+              )}
+            </button>
             <div className="pm-firebase-popover-anchor">
               <button
                 type="button"
                 className={`pm-firebase-badge-btn pm-firebase-badge-btn--${firebaseStatusTone}`}
+                aria-controls="pm-firebase-status-popover"
                 aria-expanded={firebasePopoverOpen}
-                aria-haspopup="true"
+                aria-haspopup="dialog"
+                aria-label={`${firebaseStatusLabel}. ${t(firebasePopoverOpen ? "firebase_status_close" : "firebase_status_open")}`}
                 onClick={() => setFirebasePopoverOpen((o) => !o)}
               >
                 <span className="pm-status-dot" />
@@ -2007,6 +2141,7 @@ export function PocketMindApp({
               </button>
               {firebasePopoverOpen && (
                 <div
+                  id="pm-firebase-status-popover"
                   className="pm-firebase-popover"
                   role="dialog"
                   aria-label="Firebase AI Logic status"
@@ -2067,20 +2202,204 @@ export function PocketMindApp({
                 </div>
               )}
             </div>
-            <div
-              className="pm-user-pill"
-              title={`${t("sidebar_user_workspace")} — ${t("sidebar_user_session")}`}
-            >
-              <div className="pm-avatar pm-avatar--small">PM</div>
-              <div className="pm-user-text">
-                <strong>{t("sidebar_user_workspace")}</strong>
-                <small>{t("sidebar_user_session")}</small>
-              </div>
+            <div className="pm-workspace-menu-anchor">
+              <button
+                type="button"
+                className="pm-user-pill"
+                title={`${t("sidebar_user_workspace")} — ${t("sidebar_user_session")}`}
+                aria-label={t("workspace_menu_open")}
+                aria-expanded={workspacePopoverOpen}
+                aria-haspopup="dialog"
+                aria-controls="pm-workspace-menu"
+                onClick={() => setWorkspacePopoverOpen((open) => !open)}
+              >
+                <span className="pm-avatar pm-avatar--small">PM</span>
+                <span className="pm-user-text">
+                  <strong>{t("sidebar_user_workspace")}</strong>
+                  <small>{t("sidebar_user_session")}</small>
+                </span>
+                <ChevronDown size={14} aria-hidden="true" />
+              </button>
+              {workspacePopoverOpen && (
+                <div
+                  id="pm-workspace-menu"
+                  className="pm-workspace-menu"
+                  role="dialog"
+                  aria-label={t("workspace_menu_title")}
+                >
+                  <div className="pm-workspace-menu-heading">
+                    <span className="pm-avatar pm-avatar--small">PM</span>
+                    <span className="pm-user-text">
+                      <strong>{t("sidebar_user_workspace")}</strong>
+                      <small>{t("sidebar_user_session")}</small>
+                    </span>
+                  </div>
+                  <p>{t("workspace_menu_description")}</p>
+                  <button
+                    type="button"
+                    className="pm-workspace-menu-action"
+                    onClick={() => {
+                      setWorkspacePopoverOpen(false);
+                      setScreen("settings");
+                    }}
+                  >
+                    <Settings size={15} aria-hidden="true" /> {t("sidebar_nav_settings")}
+                  </button>
+                  <button
+                    type="button"
+                    className="pm-workspace-menu-action"
+                    onClick={() => {
+                      setWorkspacePopoverOpen(false);
+                      setScreen("integrations");
+                    }}
+                  >
+                    <BrainCircuit size={15} aria-hidden="true" /> {t("sidebar_nav_integrations")}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </header>
 
         <main className="pm-content">
+          {search.trim() && (
+            <section
+              className="pm-workspace-search-results"
+              aria-label={t("search_results_title")}
+              role="region"
+            >
+              <div className="pm-workspace-search-heading">
+                <h2>{t("search_results_title")}</h2>
+                <span>
+                  {t("search_results_count", {
+                    count:
+                      matchingSearchDocuments.length +
+                      matchingSearchProjects.length +
+                      matchingSearchRisks.length +
+                      matchingSearchRequirements.length,
+                  })}
+                </span>
+                <button
+                  type="button"
+                  className="pm-button pm-button--outline"
+                  onClick={() => setSearch("")}
+                  aria-label={t("search_clear")}
+                >
+                  <X size={14} aria-hidden="true" /> {t("search_clear")}
+                </button>
+              </div>
+              {!workspaceSearchHasResults ? (
+                <p className="pm-workspace-search-empty">
+                  {t("search_no_results", { query: search.trim() })}
+                </p>
+              ) : (
+                <div className="pm-workspace-search-groups">
+                  {matchingSearchDocuments.length > 0 && (
+                    <section>
+                      <h3>{t("search_documents_group")}</h3>
+                      {matchingSearchDocuments.slice(0, 6).map((document) => (
+                        <button
+                          type="button"
+                          key={document.id}
+                          onClick={() => {
+                            setSearch("");
+                            setSelectedDocumentId(document.id);
+                            selectedDocumentIdRef.current = document.id;
+                            setCloudConsent(false);
+                            setEvidenceCloudConsent(false);
+                            setSelectedEvidenceId("");
+                            setSelectedRequirementId(null);
+                            setActiveExcerpt(null);
+                            setActivePage(1);
+                            setActiveFinding("all");
+                            setScreen(document.analysis ? "analysis" : "processing");
+                          }}
+                        >
+                          <FileText size={15} aria-hidden="true" />
+                          <span>{document.name}</span>
+                          <small>
+                            {document.analysis ? t("mode_analyzed") : t("mode_not_analyzed")}
+                          </small>
+                        </button>
+                      ))}
+                    </section>
+                  )}
+                  {matchingSearchProjects.length > 0 && (
+                    <section>
+                      <h3>{t("search_projects_group")}</h3>
+                      {matchingSearchProjects.slice(0, 5).map((project) => (
+                        <button
+                          type="button"
+                          key={project.id}
+                          onClick={() => {
+                            setSearch(project.name);
+                            setScreen("projects");
+                          }}
+                        >
+                          <Folder size={15} aria-hidden="true" />
+                          <span>{project.name}</span>
+                        </button>
+                      ))}
+                    </section>
+                  )}
+                  {matchingSearchRisks.length > 0 && (
+                    <section>
+                      <h3>{t("search_risks_group")}</h3>
+                      {matchingSearchRisks.slice(0, 5).map(({ documentId, documentName, risk }) => (
+                        <button
+                          type="button"
+                          key={`${documentId}:${risk.id}`}
+                          onClick={() => {
+                            setSearch("");
+                            setSelectedDocumentId(documentId);
+                            selectedDocumentIdRef.current = documentId;
+                            setActiveFinding("risk");
+                            setSelectedRequirementId(null);
+                            setSelectedEvidenceId("");
+                            setActiveExcerpt(null);
+                            setActivePage(1);
+                            setScreen("analysis");
+                          }}
+                        >
+                          <AlertTriangle size={15} aria-hidden="true" />
+                          <span>{risk.title}</span>
+                          <small>{documentName}</small>
+                        </button>
+                      ))}
+                    </section>
+                  )}
+                  {matchingSearchRequirements.length > 0 && (
+                    <section>
+                      <h3>{t("search_requirements_group")}</h3>
+                      {matchingSearchRequirements
+                        .slice(0, 5)
+                        .map(({ documentId, documentName, requirement }) => (
+                          <button
+                            type="button"
+                            key={`${documentId}:${requirement.id}`}
+                            onClick={() => {
+                              setSearch("");
+                              setSelectedDocumentId(documentId);
+                              selectedDocumentIdRef.current = documentId;
+                              setSelectedRequirementId(requirement.id);
+                              setSelectedEvidenceId("");
+                              setActiveExcerpt(null);
+                              setActivePage(1);
+                              setActiveFinding("all");
+                              setScreen("analysis");
+                            }}
+                          >
+                            <ClipboardCheck size={15} aria-hidden="true" />
+                            <span>{requirement.description}</span>
+                            <small>{documentName}</small>
+                          </button>
+                        ))}
+                    </section>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
           {screen !== "processing" && (
             <div className="pm-page-heading">
               <div>

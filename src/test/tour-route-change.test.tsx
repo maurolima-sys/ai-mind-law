@@ -13,7 +13,24 @@ describe("guided tour across route changes", () => {
     sessionStorage.clear();
   });
 
+  it("does not resume a saved tour after a page reload", () => {
+    sessionStorage.setItem("pocketmind.tour.step", "2");
+    expect(shouldAutoStartTour("/settings")).toBe(false);
+    expect(sessionStorage.getItem("pocketmind.tour.step")).toBeNull();
+  });
+
   it("stays active on another page while a tour is in progress", () => {
+    render(
+      <LocaleProvider>
+        <GuidedTour
+          active
+          screen="overview"
+          narrationEnabled={false}
+          onNavigate={() => {}}
+          onEnd={() => {}}
+        />
+      </LocaleProvider>,
+    );
     sessionStorage.setItem("pocketmind.tour.step", "2");
     expect(shouldAutoStartTour("/documents")).toBe(true);
   });

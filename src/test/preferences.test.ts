@@ -22,6 +22,7 @@ describe("PocketMind preferences", () => {
       tourNarrationEnabled: false,
       voiceInputEnabled: false,
       answerSpeechEnabled: false,
+      theme: "dark" as const,
     };
 
     savePreferences(preferences);
@@ -75,6 +76,7 @@ describe("PocketMind preferences", () => {
       answerSpeechEnabled: true,
       sectionSoundEnabled: true,
       aiProvider: "pocketmind",
+      theme: "system",
     });
   });
 });

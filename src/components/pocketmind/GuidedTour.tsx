@@ -108,6 +108,7 @@ export function hasSeenTour(): boolean {
 // kept for this browser tab; otherwise the tour vanishes on its first route
 // change.
 const TOUR_STEP_KEY = "pocketmind.tour.step";
+let tourActiveInCurrentPageSession = false;
 
 function readTourStep(): number | null {
   try {
@@ -135,8 +136,18 @@ function writeTourStep(step: number | null) {
  * dashboard, where its first step is, so a deep link keeps its page.
  */
 export function shouldAutoStartTour(pathname: string): boolean {
-  if (readTourStep() !== null) return true;
-  return pathname === "/" && !hasSeenTour();
+  const savedStep = readTourStep();
+  if (savedStep !== null) {
+    if (tourActiveInCurrentPageSession) return true;
+    // A saved step from a previous page load is stale. Keep the tour opt-in
+    // after reload so it cannot cover header controls unexpectedly.
+    writeTourStep(null);
+    return false;
+  }
+
+  const shouldStart = pathname === "/" && !hasSeenTour();
+  if (shouldStart) tourActiveInCurrentPageSession = true;
+  return shouldStart;
 }
 
 /** Build the narration text for a step: title. body. */
@@ -297,7 +308,10 @@ export function GuidedTour({
 
   // When the tour opens, resume a tour in progress in this tab, or start at 0.
   useEffect(() => {
-    if (active) setStep(readTourStep() ?? 0);
+    if (active) {
+      tourActiveInCurrentPageSession = true;
+      setStep(readTourStep() ?? 0);
+    }
   }, [active]);
 
   useEffect(() => {

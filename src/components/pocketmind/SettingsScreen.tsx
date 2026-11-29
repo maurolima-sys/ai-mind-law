@@ -161,6 +161,26 @@ export function SettingsScreen({
           </select>
         </div>
 
+        <div className="pm-settings-field">
+          <div>
+            <label htmlFor="settings-theme">{t("settings_theme_label")}</label>
+            <p id="settings-theme-help">{t("settings_theme_detail")}</p>
+          </div>
+          <select
+            id="settings-theme"
+            name="theme"
+            value={draft.theme}
+            aria-describedby="settings-theme-help"
+            onChange={(event) =>
+              updateDraft({ theme: event.currentTarget.value as PocketMindPreferences["theme"] })
+            }
+          >
+            <option value="system">{t("settings_theme_system")}</option>
+            <option value="light">{t("settings_theme_light")}</option>
+            <option value="dark">{t("settings_theme_dark")}</option>
+          </select>
+        </div>
+
         <fieldset className="pm-settings-field pm-settings-mode-field">
           <legend>{t("settings_processing_label")}</legend>
           <p id="settings-processing-help">{t("settings_processing_detail")}</p>
