@@ -2,6 +2,7 @@ import type { InferencePreference } from "@/lib/types";
 
 export type PreferenceLocale = "en" | "pt" | "es";
 export type AiProvider = "pocketmind" | "byok-firebase";
+export type ThemePreference = "light" | "dark" | "system";
 
 export interface PocketMindPreferences {
   version: 1;
@@ -12,6 +13,7 @@ export interface PocketMindPreferences {
   answerSpeechEnabled: boolean;
   sectionSoundEnabled: boolean;
   aiProvider: AiProvider;
+  theme: ThemePreference;
 }
 
 export const PREFERENCES_STORAGE_KEY = "pocketmind.preferences";
@@ -30,6 +32,7 @@ export function defaultPreferences(
     answerSpeechEnabled: true,
     sectionSoundEnabled: true,
     aiProvider: "pocketmind",
+    theme: "system",
   };
 }
 
@@ -43,6 +46,10 @@ function isProcessingMode(value: unknown): value is InferencePreference {
 
 function isAiProvider(value: unknown): value is AiProvider {
   return value === "pocketmind" || value === "byok-firebase";
+}
+
+function isThemePreference(value: unknown): value is ThemePreference {
+  return value === "light" || value === "dark" || value === "system";
 }
 
 export function parsePreferences(
@@ -85,6 +92,7 @@ export function parsePreferences(
         ? candidate.sectionSoundEnabled
         : defaults.sectionSoundEnabled,
     aiProvider: isAiProvider(candidate.aiProvider) ? candidate.aiProvider : defaults.aiProvider,
+    theme: isThemePreference(candidate.theme) ? candidate.theme : defaults.theme,
   };
 }
 

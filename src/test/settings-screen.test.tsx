@@ -25,6 +25,7 @@ describe("SettingsScreen", () => {
     fireEvent.change(screen.getByLabelText("Interface language"), {
       target: { value: "pt" },
     });
+    fireEvent.change(screen.getByLabelText("Appearance"), { target: { value: "dark" } });
     fireEvent.click(screen.getByRole("radio", { name: "Cloud AI" }));
     fireEvent.click(screen.getByRole("switch", { name: /Voice input in Q&A/ }));
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
@@ -32,6 +33,7 @@ describe("SettingsScreen", () => {
     expect(onSave).toHaveBeenCalledWith(
       expect.objectContaining({
         locale: "pt",
+        theme: "dark",
         defaultProcessingMode: "cloud",
         voiceInputEnabled: false,
       }),
