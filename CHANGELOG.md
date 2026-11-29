@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — reloading the monitor went to the dashboard
+
+- The run shown on `/monitor` lives only in memory. Reloading the monitor, or opening it in another tab, found no run and redirected to `/`, away from the processing flow. It now returns to **Processing** (`/processing`, replacing the history entry), where runs start and the latest result is listed. A finished analysis is still opened from **View analysis results**.
+- Tests: `src/test/monitor-without-run.test.tsx`.
+
 ### Fixed — a first visit by deep link landed on the dashboard
 
 - The guided tour starts by itself on a first visit and opens its first step on the dashboard. A first visit to a deep link (`/processing?doc=…`, `/analysis/demo-tender`, `/compliance`) therefore ended on `/` instead of the page that was opened. The tour now starts by itself only on the dashboard (`shouldAutoStartTour`); elsewhere it can still be started from the tour button.
