@@ -69,6 +69,16 @@ pocketmind-compliance.csv
 # Agent skills and external tooling
 .agents/
 
+# External AI tool configurations — local only
+.claude/
+.codex/
+
+# Local git worktrees
+_worktrees/
+
+# Internal working notes (drift reports, Devpost drafts, competitor notes) — local only
+docs/governance/
+
 # Nested repository (next-forge monorepo template) — not part of PocketMind AI
 ai-mind-law/
 
@@ -77,6 +87,7 @@ ai-mind-law/
 
 # Analysis JSON exports at root level
 /*-analysis.json
+/*-analysis*.json
 
 # Evaluation workspace snapshots — local backup, not for the repo
 evaluation-snapshot.json
