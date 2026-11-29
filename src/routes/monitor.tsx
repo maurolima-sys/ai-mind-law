@@ -22,12 +22,14 @@ function ProcessingRunPage() {
   const cancelTriggerRef = useRef<HTMLButtonElement>(null);
   const sectionSoundEnabled = loadPreferences().sectionSoundEnabled;
 
-  // Redirect to / if there is no run — defer one tick so React can flush
-  // the startRun state update before this effect evaluates.
+  // The run lives only in memory, so a reload or a new tab finds none. Go
+  // back to Processing (where runs start and the latest result is listed),
+  // not the dashboard. Defer one tick so React can flush the startRun state
+  // update before this effect evaluates.
   useEffect(() => {
     if (run) return;
     const id = setTimeout(() => {
-      void navigate({ to: "/" });
+      void navigate({ to: "/processing", replace: true });
     }, 50);
     return () => clearTimeout(id);
   }, [run, navigate]);

@@ -71,12 +71,13 @@ import {
   DEMO_DOC_ID,
   DEMO_RFP_DOC_ID,
   DEMO_RFP_URL,
+  restoreDemoDocument,
   type ComplianceMatrixItem,
 } from "@/data/sampleTender";
 import { buildLabel } from "@/lib/buildInfo";
 import { DocumentQaPanel } from "@/components/pocketmind/DocumentQaPanel";
 import { EvidenceComparisonPanel } from "@/components/pocketmind/EvidenceComparisonPanel";
-import { GuidedTour, hasSeenTour } from "@/components/pocketmind/GuidedTour";
+import { GuidedTour, shouldAutoStartTour } from "@/components/pocketmind/GuidedTour";
 import { GuidePointer } from "@/components/pocketmind/GuidePointer";
 import { UploadDocumentModal } from "@/components/pocketmind/UploadDocumentModal";
 import { AnalysisCompletenessWarning } from "@/components/pocketmind/AnalysisCompletenessWarning";
@@ -574,7 +575,9 @@ export function PocketMindApp({
     void loadLocalWorkspace()
       .then((workspace) => {
         if (!active) return;
-        const demo = buildDemoDocument();
+        const demo = restoreDemoDocument(
+          workspace.documents.find((document) => document.id === DEMO_DOC_ID),
+        );
         const savedDocs = workspace.documents.filter((document) => document.id !== DEMO_DOC_ID);
         setDocuments([demo, ...savedDocs]);
         setFilesByDocumentId(workspace.filesByDocumentId);
@@ -630,7 +633,8 @@ export function PocketMindApp({
   }, [tourActive, tourRequestedByUser]);
 
   useEffect(() => {
-    if (!workspaceReady || hasSeenTour() || import.meta.env.MODE === "test") return;
+    if (!workspaceReady || import.meta.env.MODE === "test") return;
+    if (!shouldAutoStartTour(window.location.pathname)) return;
     setTourRequestedByUser(true);
     setTourActive(true);
   }, [workspaceReady]);
@@ -1449,7 +1453,13 @@ export function PocketMindApp({
       paginationVerified: paginated,
       analysis,
     };
-    await saveDocumentRecord(updatedDocument);
+    if (updatedDocument.source === "demo") {
+      // Keeping the sample's live result is a convenience: a storage failure
+      // must not turn a successful analysis into a failed one.
+      await saveDocumentRecord(updatedDocument).catch(() => undefined);
+    } else {
+      await saveDocumentRecord(updatedDocument);
+    }
     setDocuments((current) =>
       current.map((document) => (document.id === updatedDocument.id ? updatedDocument : document)),
     );

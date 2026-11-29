@@ -72,6 +72,10 @@ jobs:
           src/test/monitor-back-link.test.tsx
           src/test/app-check-rejection.test.ts
           src/test/on-device-time-notice.test.ts
+          src/test/sample-live-analysis.test.ts
+          src/test/tour-deep-link.test.ts
+          src/test/monitor-without-run.test.tsx
+          src/data/sampleTender.ts
           playwright.config.ts
           e2e/fixtures.ts
           e2e/cloud-analysis.spec.ts

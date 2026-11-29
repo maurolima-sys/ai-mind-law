@@ -104,6 +104,15 @@ export function hasSeenTour(): boolean {
   }
 }
 
+/**
+ * Whether the tour should start by itself on this page load. Only on the
+ * dashboard: its first step is there, so starting it from a deep link would
+ * take the visitor away from the page they opened.
+ */
+export function shouldAutoStartTour(pathname: string): boolean {
+  return pathname === "/" && !hasSeenTour();
+}
+
 /** Build the narration text for a step: title. body. */
 function stepText(title: string, body: string): string {
   return `${title}. ${body}`;
