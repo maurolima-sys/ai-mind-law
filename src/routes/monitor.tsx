@@ -1,4 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { BrainCircuit } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { MonitorBackLink } from "@/components/pocketmind/MonitorBackLink";
@@ -20,7 +21,25 @@ function ProcessingRunPage() {
   const { run, abortController, setRunStatus, clearRun } = useAnalysisRun();
   const [showCancelDialog, setShowCancelDialog] = useState(false);
   const cancelTriggerRef = useRef<HTMLButtonElement>(null);
-  const sectionSoundEnabled = loadPreferences().sectionSoundEnabled;
+  const preferences = loadPreferences();
+  const sectionSoundEnabled = preferences.sectionSoundEnabled;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const systemPreference = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      const dark =
+        preferences.theme === "dark" ||
+        (preferences.theme === "system" && systemPreference.matches);
+      root.classList.toggle("dark", dark);
+      root.style.colorScheme = dark ? "dark" : "light";
+    };
+
+    applyTheme();
+    if (preferences.theme !== "system") return;
+    systemPreference.addEventListener("change", applyTheme);
+    return () => systemPreference.removeEventListener("change", applyTheme);
+  }, [preferences.theme]);
 
   // The run lives only in memory, so a reload or a new tab finds none. Go
   // back to Processing (where runs start and the latest result is listed),
@@ -69,11 +88,18 @@ function ProcessingRunPage() {
     <div className="pm-run-page">
       <header className="pm-run-header">
         <Link to="/" className="pm-run-header-brand">
-          PocketMind AI
+          <span className="pm-brand-mark" aria-hidden="true">
+            <BrainCircuit size={21} strokeWidth={2.2} />
+          </span>
+          <span className="pm-run-header-copy">
+            <strong>PocketMind AI</strong>
+            <small>Tender intelligence</small>
+          </span>
         </Link>
         <span className="pm-run-header-sep" aria-hidden="true">
           ·
         </span>
+        <span className="pm-run-header-section">{t("nav_processing")}</span>
         <MonitorBackLink
           status={run.status}
           onOpenResults={handleOpenResults}

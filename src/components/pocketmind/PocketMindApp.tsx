@@ -422,6 +422,7 @@ export function PocketMindApp({
   const [preferences, setPreferences] = useState<PocketMindPreferences>(() =>
     defaultPreferences(configuredDefaultMode),
   );
+  const [systemPrefersDark, setSystemPrefersDark] = useState(false);
   const [documents, setDocuments] = useState<DocumentRecord[]>(() => [buildDemoDocument()]);
   const [selectedDocumentId, setSelectedDocumentId] = useState(initialDocumentId);
   const location = useLocation();
@@ -562,6 +563,7 @@ export function PocketMindApp({
     const root = document.documentElement;
     const systemPreference = window.matchMedia("(prefers-color-scheme: dark)");
     const applyTheme = () => {
+      setSystemPrefersDark(systemPreference.matches);
       const dark =
         preferences.theme === "dark" ||
         (preferences.theme === "system" && systemPreference.matches);
@@ -761,10 +763,7 @@ export function PocketMindApp({
   }
   const analysis = selectedDocument?.analysis;
   const isDarkTheme =
-    preferences.theme === "dark" ||
-    (preferences.theme === "system" &&
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-color-scheme: dark)").matches === true);
+    preferences.theme === "dark" || (preferences.theme === "system" && systemPrefersDark);
   const firebaseConfigured = isFirebaseConfigured();
   const firebaseStatusLabel = !firebaseConfigured
     ? t("firebase_not_configured")
@@ -2009,7 +2008,7 @@ export function PocketMindApp({
           </button>
         </nav>
 
-        <div className="pm-workspace-switcher" data-tooltip={t("sidebar_workspace_name")}>
+        <div className="pm-workspace-identity">
           <div className="pm-avatar-ss" aria-hidden="true">
             SS
           </div>
@@ -2017,7 +2016,6 @@ export function PocketMindApp({
             <strong>{t("sidebar_workspace_name")}</strong>
             <span>Workspace</span>
           </div>
-          <ChevronRight size={16} className="pm-switcher-arrow" aria-hidden="true" />
         </div>
 
         <div className="pm-sidebar-spacer" />
@@ -4204,14 +4202,8 @@ export function ComplianceScreen({
 
   return (
     <div className="pm-compliance-screen">
-      {/* Sub-header: breadcrumb + KPI pills */}
+      {/* Evidence and review status remain independent dimensions. */}
       <div className="pm-compliance-sub">
-        <div className="pm-compliance-sub-left">
-          <ClipboardCheck size={15} />
-          <span>{t("compliance_col_requirement")}</span>
-          <span style={{ color: "var(--pm-soft)" }}>·</span>
-          <span>{t("compliance_summary_reqs", { count: requirements.length })}</span>
-        </div>
         <div className="pm-compliance-sub-right">
           <span className="pm-pill-in-review">
             <CheckCircle2 size={12} /> {verifiedCount} {t("compliance_summary_verified")}
@@ -4274,17 +4266,6 @@ export function ComplianceScreen({
       <div className={`pm-compliance-layout${showEvidenceColumn ? "" : " is-evidence-collapsed"}`}>
         {/* Matrix table */}
         <section className="pm-panel pm-matrix-panel">
-          <div className="pm-matrix-summary">
-            <span>
-              <strong>{requirements.length}</strong> {t("compliance_summary_reqs_unit")}
-            </span>
-            <span>
-              <strong>{verifiedCount}</strong> {t("compliance_summary_verified")}
-            </span>
-            <span>
-              <strong>{filteredRequirements.length}</strong> {t("compliance_summary_shown")}
-            </span>
-          </div>
           {filteredRequirements.length ? (
             <div
               className="pm-table-wrap"
@@ -4470,20 +4451,6 @@ export function ComplianceScreen({
                   )}
                 </div>
               </div>
-
-              {/* Certificate-style preview when verified */}
-              {selectedRequirement.evidence.verified && (
-                <div className="pm-cert-preview-card">
-                  <div className="pm-cert-seal-icon">
-                    <ShieldCheck size={28} />
-                  </div>
-                  <h5>{t("compliance_verified").toUpperCase()}</h5>
-                  <p>{t("evidence_panel_subtitle")}</p>
-                  <small>
-                    {t("compliance_col_page")} {selectedRequirement.evidence.page ?? "—"}
-                  </small>
-                </div>
-              )}
 
               {/* Extracted excerpt */}
               {selectedRequirement.evidence.excerpt ? (
