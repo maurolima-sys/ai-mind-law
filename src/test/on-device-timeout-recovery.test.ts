@@ -73,7 +73,7 @@ describe("on-device generation timeout recovery (local-only mode)", () => {
     expect(events).toContainEqual({ type: "local-split", section: 1, newTotal: 2 });
   });
 
-  it("stops after one split and reports the timeout instead of retrying forever", async () => {
+  it("stops after two splits and reports the timeout instead of retrying forever", async () => {
     const model = localModel(() => new Promise(() => {}));
     mocks.createTenderModel.mockReturnValue({ model });
 
@@ -82,10 +82,11 @@ describe("on-device generation timeout recovery (local-only mode)", () => {
       () => "resolved",
       (error: Error) => error.message,
     );
-    await vi.advanceTimersByTimeAsync(ON_DEVICE_GENERATION_TIMEOUT_MS * 3 + 5_000);
+    // 180 s (full) + 45 s (first half) + 45 s (first quarter) + buffer
+    await vi.advanceTimersByTimeAsync(ON_DEVICE_GENERATION_TIMEOUT_MS + 45_000 * 2 + 5_000);
 
     expect(await outcome).toMatch(/timed out/i);
-    // One full-size attempt, then one attempt for the first half; no further splits.
-    expect(model.generateContent).toHaveBeenCalledTimes(2);
+    // Full-size attempt, then first half, then first quarter — MAX_ON_DEVICE_TIMEOUT_SPLITS = 2.
+    expect(model.generateContent).toHaveBeenCalledTimes(3);
   });
 });

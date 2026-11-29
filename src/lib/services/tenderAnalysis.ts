@@ -43,11 +43,12 @@ type Chunk = {
 };
 
 /**
- * In on-device-only mode, a section that times out is split in half and
- * retried on this device, at most this many times. Each split costs another
- * full on-device timeout, so the bound keeps a failing run from stalling.
+ * In on-device-only mode, a section that times out is split into smaller
+ * sections and retried locally. Bound the split depth so a failing model
+ * cannot stall the full document indefinitely.
  */
-const MAX_ON_DEVICE_TIMEOUT_SPLITS = 1;
+const MAX_ON_DEVICE_TIMEOUT_SPLITS = 2;
+const ON_DEVICE_SPLIT_RETRY_TIMEOUT_MS = 45_000;
 const HYBRID_LOCAL_FALLBACK_TIMEOUT_MS = 90_000;
 const HYBRID_CLOUD_FALLBACK_TIMEOUT_MS = 90_000;
 export type { InferenceSource } from "@/lib/services/inferenceSource";
@@ -767,6 +768,9 @@ export async function analyzeTender(
       const generated = await generateWithModelFallback(firstPassPreference, generateSection, {
         ...fallbackOptions,
         ...(preferredCloudModel ? { firstModel: preferredCloudModel } : {}),
+        ...(preference === "local" && (chunk.timeoutSplits ?? 0) > 0
+          ? { localTimeoutMs: ON_DEVICE_SPLIT_RETRY_TIMEOUT_MS }
+          : {}),
         // In hybrid mode the on-device pass has a shorter budget so a slow
         // or failing local model hands off to cloud without a 3-minute wait.
         ...(preference === "hybrid" && firstPassPreference === "local"
