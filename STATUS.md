@@ -84,4 +84,3 @@ See `docs/PERFORMANCE_DIAGNOSIS.md`. AI inference accounts for more than 95% of 
 | No regression tests for B1/B2/B3 | High | PACT-05 |
 | Branch protection rules not verified | Medium | PACT-01 (pending) |
 | 4 test files emit `act()` warnings | Low | PACT-05 |
-| No automated E2E tests | Low | PACT-05 |
