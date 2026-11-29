@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Docs — bring status and test counts up to date
+
+- Rechecked the 2026-11-28 drift report against `main`: PRs #14 and #16 had already fixed its README, PRODUCT.md and guide items.
+- `STATUS.md`: baseline moved to `fc57091` (PR #25) with 246 unit tests in 46 files; recent work now lists PRs #14–#25; the finished drift-fix branch is no longer "in progress"; G4 is marked partly done (fixed on-device time notice, no per-document estimate).
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: test count is 246 tests in 46 files.
+- `CLAUDE.md`: the server-only keys are `FIRECRAWL_API_KEY`, `MISTRAL_API_KEY` and `LLAMACLOUD_API_KEY`; `ELEVENLABS_API_KEY` is no longer used by the app.
+
 ### Changed — set expectations for on-device analysis time
 
 - Production runs showed Gemini Nano taking minutes per section, while a Cloud AI analysis of the sample finished in 1 min 31 s. The inference-policy text shown just above **Confirm and continue** now says so (en/pt/es): on-device-only analysis "can take several minutes per section… Cloud AI usually finishes a short tender in 1–2 minutes", and hybrid on-device steps "can take several minutes per section before the cloud fallback is used".

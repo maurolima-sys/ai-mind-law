@@ -188,7 +188,7 @@ npm run dev
 Open in desktop Chrome. Register the App Check debug token (printed in the browser console) in Firebase Console → App Check → Debug tokens.
 
 ```sh
-npm test       # 217 tests (39 files)
+npm test       # 246 tests (46 files)
 npm run lint
 npm run build
 ```
