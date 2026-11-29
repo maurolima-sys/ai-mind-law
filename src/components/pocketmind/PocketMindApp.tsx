@@ -77,7 +77,7 @@ import {
 import { buildLabel } from "@/lib/buildInfo";
 import { DocumentQaPanel } from "@/components/pocketmind/DocumentQaPanel";
 import { EvidenceComparisonPanel } from "@/components/pocketmind/EvidenceComparisonPanel";
-import { GuidedTour, hasSeenTour } from "@/components/pocketmind/GuidedTour";
+import { GuidedTour, shouldAutoStartTour } from "@/components/pocketmind/GuidedTour";
 import { GuidePointer } from "@/components/pocketmind/GuidePointer";
 import { UploadDocumentModal } from "@/components/pocketmind/UploadDocumentModal";
 import { AnalysisCompletenessWarning } from "@/components/pocketmind/AnalysisCompletenessWarning";
@@ -633,7 +633,8 @@ export function PocketMindApp({
   }, [tourActive, tourRequestedByUser]);
 
   useEffect(() => {
-    if (!workspaceReady || hasSeenTour() || import.meta.env.MODE === "test") return;
+    if (!workspaceReady || import.meta.env.MODE === "test") return;
+    if (!shouldAutoStartTour(window.location.pathname)) return;
     setTourRequestedByUser(true);
     setTourActive(true);
   }, [workspaceReady]);

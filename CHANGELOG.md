@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — a first visit by deep link landed on the dashboard
+
+- The guided tour starts by itself on a first visit and opens its first step on the dashboard. A first visit to a deep link (`/processing?doc=…`, `/analysis/demo-tender`, `/compliance`) therefore ended on `/` instead of the page that was opened. The tour now starts by itself only on the dashboard (`shouldAutoStartTour`); elsewhere it can still be started from the tour button.
+- Tests: `src/test/tour-deep-link.test.ts`.
+
 ### Fixed — "View analysis results" showed the prepared demo instead of the live result
 
 - After a live analysis of the built-in fictional sample, **View analysis results** opened `/analysis/demo-tender`, which reloads the workspace. The sample was never saved, so that screen showed the prepared demo analysis and **Export JSON** exported the demo, not the run the person had just waited for. A live analysis of the sample is now saved in this browser and restored on load (`restoreDemoDocument`); the prepared demo is still used when no live run exists, and **Clear workspace** removes the saved run.
