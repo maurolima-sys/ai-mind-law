@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Docs — §10 status table reflects production hybrid runs of 2026-11-28
+
+- `docs/guides/EVALUATOR_WALKTHROUGH.md` §10: Cloud AI row now leads with the 2026-11-28 run (build `721089d`, 54 findings, `gemini-4-hydrogen`) and keeps 2026-11-20 as the earlier reference.
+- §10 Hybrid row now leads with the two production runs of 2026-11-28 (6 min 12 s and 3 min 2 s, cloud fallback only) before the local 2026-11-21 run, matching the Quick-start notes already in §2.
+
 ### Docs — bring status and test counts up to date
 
 - Rechecked the 2026-11-28 drift report against `main`: PRs #14 and #16 had already fixed its README, PRODUCT.md and guide items.
