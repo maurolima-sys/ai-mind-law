@@ -104,12 +104,38 @@ export function hasSeenTour(): boolean {
   }
 }
 
+// Each route mounts its own app instance, so the step of a running tour is
+// kept for this browser tab; otherwise the tour vanishes on its first route
+// change.
+const TOUR_STEP_KEY = "pocketmind.tour.step";
+
+function readTourStep(): number | null {
+  try {
+    const raw = sessionStorage.getItem(TOUR_STEP_KEY);
+    if (raw === null) return null;
+    const value = Number(raw);
+    return Number.isInteger(value) && value >= 0 && value < STEPS.length ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeTourStep(step: number | null) {
+  try {
+    if (step === null) sessionStorage.removeItem(TOUR_STEP_KEY);
+    else sessionStorage.setItem(TOUR_STEP_KEY, String(step));
+  } catch {
+    /* ignore */
+  }
+}
+
 /**
- * Whether the tour should start by itself on this page load. Only on the
- * dashboard: its first step is there, so starting it from a deep link would
- * take the visitor away from the page they opened.
+ * Whether the tour should be active on this page load: a tour already in
+ * progress continues on any page; a first visit starts it only on the
+ * dashboard, where its first step is, so a deep link keeps its page.
  */
 export function shouldAutoStartTour(pathname: string): boolean {
+  if (readTourStep() !== null) return true;
   return pathname === "/" && !hasSeenTour();
 }
 
@@ -230,7 +256,8 @@ export function GuidedTour({
   returnFocusRef,
 }: GuidedTourProps) {
   const { locale, t } = useLocale();
-  const [step, setStep] = useState(0);
+  // Restore before the first layout effect, which navigates to the step's screen.
+  const [step, setStep] = useState(() => (active ? (readTourStep() ?? 0) : 0));
   const [spotlight, setSpotlight] = useState<Rect | null>(null);
   const [popover, setPopover] = useState<{ left: number; top: number } | null>(null);
   const [modalMode, setModalMode] = useState(true);
@@ -244,6 +271,7 @@ export function GuidedTour({
   // â”€â”€ lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
   const finish = useCallback(() => {
+    writeTourStep(null);
     try {
       localStorage.setItem(TOUR_KEY, "1");
     } catch {
@@ -267,10 +295,14 @@ export function GuidedTour({
     setStep((prev) => Math.max(0, prev - 1));
   }, []);
 
-  // Reset to step 0 when the tour opens.
+  // When the tour opens, resume a tour in progress in this tab, or start at 0.
   useEffect(() => {
-    if (active) setStep(0);
+    if (active) setStep(readTourStep() ?? 0);
   }, [active]);
+
+  useEffect(() => {
+    if (active) writeTourStep(step);
+  }, [active, step]);
 
   // Keyboard navigation.
   useEffect(() => {

@@ -74,6 +74,7 @@ jobs:
           src/test/on-device-time-notice.test.ts
           src/test/sample-live-analysis.test.ts
           src/test/tour-deep-link.test.ts
+          src/test/tour-route-change.test.tsx
           src/test/monitor-without-run.test.tsx
           src/test/term-checks.test.ts
           src/test/bid-decision.test.ts

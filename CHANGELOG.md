@@ -7,6 +7,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — the guided tour vanished after its first step
+
+- Each route mounts its own app instance, and the tour kept its step only in memory. On step 2 it moves to `/documents`, so the new instance started with the tour off (and, before PR #28, would have restarted at Welcome). The current step is now kept in this tab's `sessionStorage` (`pocketmind.tour.step`): the next page resumes at that step, and a tour in progress continues on any page. Finishing, skipping or closing the tour clears it. A first visit by deep link still keeps its page.
+- Checked locally: all 9 steps across `/`, `/documents`, `/processing`, `/analysis/demo-tender` and `/compliance`, ending with the tour marked completed.
+- Tests: `src/test/tour-route-change.test.tsx`.
+
 ### Added — local term checks and a human bid decision
 
 - **Checks & decision** tab on the Analysis screen. It scans the already-extracted text in the browser for a built-in list of literal obligation, threshold and risk terms (EN/PT/ES), shows each match with a short excerpt and a link to its source location, and sends nothing to an AI provider. Matches are labelled as literal term matches, not requirements, risks or compliance findings, and an empty result does not mean the document has none. Text is compared in Unicode NFC, so accented terms also match decomposed text from PDF extraction.
