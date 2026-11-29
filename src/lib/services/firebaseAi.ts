@@ -376,6 +376,8 @@ export async function generateWithModelFallback<T>(
       quotaSkip?: boolean;
     }) => void;
     localTimeoutMs?: number;
+    /** Cloud only: total budget for the complete model fallback chain. */
+    totalTimeoutMs?: number;
     /** Called once per request with its model, outcome and duration (no text). */
     onAttempt?: (trace: AttemptTrace) => void;
     /**
@@ -420,7 +422,7 @@ export async function generateWithModelFallback<T>(
     }
   }
 
-  const deadline = Date.now() + TOTAL_GENERATION_BUDGET_MS;
+  const deadline = Date.now() + (options.totalTimeoutMs ?? TOTAL_GENERATION_BUDGET_MS);
   let lastError: unknown;
 
   // Ordem #5 — daily quota circuit breaker. Models marked as daily-quota

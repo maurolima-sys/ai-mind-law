@@ -81,6 +81,26 @@ describe("Firebase AI retry policy", () => {
     expect([...new Set(calls)]).toEqual([...GEMINI_MODEL_FALLBACK_CHAIN]);
   });
 
+  it("honors a shorter total budget for hybrid cloud fallback", async () => {
+    vi.useFakeTimers();
+    let settled = false;
+    const request = generateWithModelFallback("cloud", () => new Promise(() => {}), {
+      totalTimeoutMs: 90_000,
+    });
+    void request.then(
+      () => {
+        settled = true;
+      },
+      () => {
+        settled = true;
+      },
+    );
+
+    await vi.advanceTimersByTimeAsync(90_000);
+
+    expect(settled).toBe(true);
+  });
+
   it("starts with Gemini 3.8 Flash and switches models after a retryable failure", async () => {
     vi.useFakeTimers();
     const calls: string[] = [];

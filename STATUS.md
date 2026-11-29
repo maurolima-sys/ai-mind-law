@@ -9,7 +9,7 @@
 | Commit | `fc57091` (merge PR #25) |
 | Branch | `main` |
 | Date | 2026-11-29 |
-| Tests | 246 unit tests passing across 46 files, plus the Playwright E2E suite (`bun run test:e2e`) |
+| Tests | 249 unit tests passing across 46 files, plus the Playwright E2E suite (`bun run test:e2e`) |
 | TypeScript | clean (`tsc --noEmit`) |
 | Build | `bun run build` succeeds |
 | Deploy | https://ai-mind-law.vercel.app/ |

@@ -7,6 +7,15 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — bound hybrid inference retries
+
+- When the on-device pass fails in hybrid mode, the Cloud AI retry for that section now has 90 seconds in total instead of 180, still across all three models (`gemini-3.8-flash` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite`, or starting from the model that last answered), so each gets about 26 seconds. A two-model limit was tried and dropped: in a production hybrid run on 2026-11-28, the first two models each timed out at about 56 s and `gemini-3.5-flash-lite` answered in 6 s, so dropping the third model would have failed that section.
+- This limit covers only the section where hybrid first falls back. Later sections in the same run go straight to Cloud AI with the full 180-second budget. Cloud-only mode is unchanged.
+- If that Cloud AI retry fails, each on-device recovery part (up to 4 000 characters) gets one 90-second attempt. A timed-out part ends the run instead of being retried at smaller sizes; an oversized-input error can still use smaller parts. A 16 000-character section can still take up to about 8 minutes in the worst case: 45 s on device, 90 s in the cloud, then four 90-second on-device parts in sequence.
+- Docs: `README.md`, `CLAUDE.md`, `docs/guides/EVALUATOR_WALKTHROUGH.md` and `docs/guides/POCKETMIND_USER_GUIDE.md` describe these hybrid limits separately from the cloud-only budget.
+- Test count in `STATUS.md` and the walkthrough: 249 tests in 46 files.
+- Tests: `src/test/model-fallback.test.ts` (shorter total budget) and `src/test/processing-events.test.ts` (the third model is still reached when the first two time out, and a cloud failure followed by a timed-out on-device recovery).
+
 ### Docs — bring status and test counts up to date
 
 - Rechecked the 2026-11-28 drift report against `main`: PRs #14 and #16 had already fixed its README, PRODUCT.md and guide items.

@@ -388,6 +388,58 @@ describe("analysis activity events", () => {
     expect(events.filter((event) => event.type === "response").length).toBe(1);
   });
 
+  // Production, 2026-11-28 23:55 UTC: after the on-device pass timed out,
+  // gemini-3.8-flash and gemini-4-hydrogen both timed out and
+  // gemini-3.5-flash-lite answered in 6 s. The bounded hybrid retry must still
+  // reach the third model.
+  it("reaches the third cloud model when the first two time out in hybrid recovery", async () => {
+    vi.useFakeTimers();
+    try {
+      const localModel = model(validResponse, "on_device");
+      localModel.generateContent.mockRejectedValue(new Error("On-device request failed"));
+      const hanging = model(validResponse, "in_cloud");
+      hanging.generateContent.mockImplementation(() => new Promise(() => {}));
+      const lite = model(validResponse, "in_cloud");
+      mocks.createTenderModel.mockImplementation((preference: string, candidate?: string) => ({
+        model:
+          preference !== "cloud"
+            ? localModel
+            : candidate === "gemini-3.5-flash-lite"
+              ? lite
+              : hanging,
+      }));
+
+      const analysis = analyzeTender(["x".repeat(3000)], "hybrid", () => {});
+      analysis.catch(() => {});
+      await vi.advanceTimersByTimeAsync(90_000);
+      const result = await analysis;
+
+      expect(result.processingSource).toBe("cloud-fallback");
+      expect(hanging.generateContent).toHaveBeenCalledTimes(2);
+      expect(lite.generateContent).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("ends hybrid recovery after one timed-out on-device fallback attempt", async () => {
+    const localModel = model(validResponse, "on_device");
+    localModel.generateContent
+      .mockRejectedValueOnce(new Error("On-device request failed"))
+      .mockRejectedValue(new Error("On-device inference timed out after 90 seconds."));
+    const cloudModel = model(validResponse, "in_cloud");
+    cloudModel.generateContent.mockRejectedValue(new Error("Cloud processing failed"));
+    mocks.createTenderModel.mockImplementation((preference: string) => ({
+      model: preference === "cloud" ? cloudModel : localModel,
+    }));
+
+    await expect(analyzeTender(["x".repeat(6000)], "hybrid", () => {})).rejects.toThrow(
+      /timed out/i,
+    );
+    expect(localModel.generateContent).toHaveBeenCalledTimes(2);
+    expect(cloudModel.generateContent).toHaveBeenCalledTimes(1);
+  });
+
   it("does not use local processing when cloud-only processing fails", async () => {
     const cloudModel = model(validResponse, "in_cloud");
     cloudModel.generateContent.mockRejectedValue(new Error("Cloud unavailable"));

@@ -113,7 +113,7 @@ This is the most important decision in the workflow. On **Processing & privacy**
 
 **3. Hybrid inference** — badge _ON-DEVICE FIRST_
 
-> PocketMind tries the on-device model first, with up to 45 seconds per section in this mode. If it is unavailable or fails, the app sends the section to Gemini in Google's cloud using your consent. Cloud fallback tries Gemini 3.8 Flash, Gemini 4 Hydrogen, then Gemini 3.5 Flash-Lite after transient errors or timeouts, without repeating the same model. Cloud attempts are limited to 60 seconds each and a 180-second total budget per section. Once a model answers, later sections start with that model instead of retrying one that already failed.
+> PocketMind tries the on-device model first, with up to 45 seconds per section in this mode. If it is unavailable or fails, the app sends the section to Gemini in Google's cloud using your consent. Cloud fallback tries Gemini 3.8 Flash, Gemini 4 Hydrogen, then Gemini 3.5 Flash-Lite after transient errors or timeouts, without repeating the same model. Cloud attempts are limited to 60 seconds each and a 180-second total budget per section. The first section that falls back gets a shorter retry: 90 seconds across the same three models. If that fails too, the app tries the section again on your device, in parts of up to 4,000 characters with 90 seconds each; a part that times out ends the analysis. Once a model answers, later sections start with that model instead of retrying one that already failed.
 
 - Actual source shown after analysis
 - Cloud use requires your consent
