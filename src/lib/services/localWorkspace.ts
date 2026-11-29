@@ -1,4 +1,5 @@
 import type {
+  BidDecision,
   DocumentRecord,
   EvidenceMatch,
   ProjectDocumentLink,
@@ -29,6 +30,7 @@ type StoredFile = {
 
 export interface LocalWorkspaceState {
   reviews: Record<string, Review>;
+  bidDecisions?: Record<string, BidDecision>;
   evidenceMatches: EvidenceMatch[];
   evidenceLinks: RequirementEvidenceLink[];
   activities: WorkspaceActivity[];
@@ -45,6 +47,7 @@ export interface LoadedLocalWorkspace extends LocalWorkspaceState {
 
 const emptyState = (): LocalWorkspaceState => ({
   reviews: {},
+  bidDecisions: {},
   evidenceMatches: [],
   evidenceLinks: [],
   activities: [],
@@ -192,7 +195,8 @@ export async function loadLocalWorkspace(): Promise<LoadedLocalWorkspace> {
       filesByEvidenceId: Object.fromEntries(evidenceFiles.map((item) => [item.id, toFile(item)])),
       projects,
       projectDocumentLinks,
-      ...(storedState?.value ?? emptyState()),
+      ...emptyState(),
+      ...(storedState?.value ?? {}),
     };
   } finally {
     database.close();
@@ -295,6 +299,36 @@ export async function saveLocalWorkspaceState(state: LocalWorkspaceState): Promi
     const transaction = database.transaction(WORKSPACE_STATE, "readwrite");
     const done = transactionDone(transaction);
     transaction.objectStore(WORKSPACE_STATE).put({ key: "workspace", value: state });
+    await done;
+  } finally {
+    database.close();
+  }
+}
+
+export async function saveBidDecisionRecord(
+  documentId: string,
+  decision: BidDecision | null,
+): Promise<void> {
+  const database = await openDatabase();
+  try {
+    const transaction = database.transaction(WORKSPACE_STATE, "readwrite");
+    const done = transactionDone(transaction);
+    const store = transaction.objectStore(WORKSPACE_STATE);
+    const request = store.get("workspace") as IDBRequest<
+      { key: string; value: LocalWorkspaceState } | undefined
+    >;
+    request.onsuccess = () => {
+      const existing = request.result;
+      const bidDecisions = { ...(existing?.value?.bidDecisions ?? {}) };
+      if (decision) bidDecisions[documentId] = decision;
+      else delete bidDecisions[documentId];
+      const state: LocalWorkspaceState = {
+        ...emptyState(),
+        ...(existing?.value ?? {}),
+        bidDecisions,
+      };
+      store.put({ key: "workspace", value: state });
+    };
     await done;
   } finally {
     database.close();
@@ -419,7 +453,7 @@ export async function deleteDocumentRecord(documentId: string): Promise<void> {
       cursor.continue();
     };
 
-    // Patch workspace state: remove reviews, evidenceLinks, evidenceMatches, activities for this document
+    // Patch workspace state: remove all document-scoped review data for this document.
     const stateStore = transaction.objectStore(WORKSPACE_STATE);
     const stateRequest = stateStore.get("workspace") as IDBRequest<
       { key: string; value: LocalWorkspaceState } | undefined
@@ -440,6 +474,9 @@ export async function deleteDocumentRecord(documentId: string): Promise<void> {
             (item) => item.tenderDocumentId !== documentId,
           ),
           evidenceLinks: state.evidenceLinks.filter((item) => item.tenderDocumentId !== documentId),
+          bidDecisions: Object.fromEntries(
+            Object.entries(state.bidDecisions ?? {}).filter(([id]) => id !== documentId),
+          ),
           activities: state.activities.filter(
             (item) => item.documentId !== documentId && item.relatedDocumentId !== documentId,
           ),

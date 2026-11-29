@@ -75,6 +75,11 @@ jobs:
           src/test/sample-live-analysis.test.ts
           src/test/tour-deep-link.test.ts
           src/test/monitor-without-run.test.tsx
+          src/test/term-checks.test.ts
+          src/test/bid-decision.test.ts
+          src/lib/services/termChecks.ts
+          src/lib/services/bidDecision.ts
+          src/components/pocketmind/AnalysisChecksPanel.tsx
           src/data/sampleTender.ts
           playwright.config.ts
           e2e/fixtures.ts

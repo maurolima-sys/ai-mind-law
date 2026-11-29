@@ -81,6 +81,7 @@ import { GuidedTour, shouldAutoStartTour } from "@/components/pocketmind/GuidedT
 import { GuidePointer } from "@/components/pocketmind/GuidePointer";
 import { UploadDocumentModal } from "@/components/pocketmind/UploadDocumentModal";
 import { AnalysisCompletenessWarning } from "@/components/pocketmind/AnalysisCompletenessWarning";
+import { AnalysisChecksPanel } from "@/components/pocketmind/AnalysisChecksPanel";
 import { SmartDiscoveryPanel } from "@/components/pocketmind/SmartDiscoveryPanel";
 import { IntegrationsScreen } from "@/components/pocketmind/IntegrationsScreen";
 import { LanguageSelector } from "@/components/pocketmind/LanguageSelector";
@@ -129,6 +130,7 @@ import {
   loadLocalWorkspace,
   saveDocumentBundle,
   saveDocumentRecord,
+  saveBidDecisionRecord,
   saveEvidenceDocument,
   saveLocalWorkspaceState,
   saveProjectDocumentLink,
@@ -178,6 +180,7 @@ import { toast } from "sonner";
 import {
   CATEGORIES,
   type Analysis,
+  type BidDecision,
   type DocumentRecord,
   type PageExtractionMethod,
   type StageTimings,
@@ -480,6 +483,7 @@ export function PocketMindApp({
   >({});
   const [documentPagination, setDocumentPagination] = useState<Record<string, boolean>>({});
   const [reviews, setReviews] = useState<Record<string, Review>>({});
+  const [bidDecisions, setBidDecisions] = useState<Record<string, BidDecision>>({});
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisAttempts, setAnalysisAttempts] = useState<
     Record<string, "running" | "failed" | "completed">
@@ -584,6 +588,7 @@ export function PocketMindApp({
         setEvidenceDocuments(workspace.evidenceDocuments);
         setFilesByEvidenceId(workspace.filesByEvidenceId);
         setReviews(workspace.reviews);
+        setBidDecisions(workspace.bidDecisions ?? {});
         setEvidenceMatches(workspace.evidenceMatches);
         setEvidenceLinks(workspace.evidenceLinks);
         setActivities(workspace.activities);
@@ -618,13 +623,25 @@ export function PocketMindApp({
 
   useEffect(() => {
     if (!workspaceReady || workspaceError) return;
-    void saveLocalWorkspaceState({ reviews, evidenceLinks, evidenceMatches, activities }).catch(
-      (error: unknown) => {
-        const detail = error instanceof Error ? error.message : "Local workspace storage failed.";
-        setWorkspaceError(`Review changes could not be saved to this browser. ${detail}`);
-      },
-    );
-  }, [activities, evidenceLinks, evidenceMatches, reviews, workspaceError, workspaceReady]);
+    void saveLocalWorkspaceState({
+      reviews,
+      bidDecisions,
+      evidenceLinks,
+      evidenceMatches,
+      activities,
+    }).catch((error: unknown) => {
+      const detail = error instanceof Error ? error.message : "Local workspace storage failed.";
+      setWorkspaceError(`Review changes could not be saved to this browser. ${detail}`);
+    });
+  }, [
+    activities,
+    bidDecisions,
+    evidenceLinks,
+    evidenceMatches,
+    reviews,
+    workspaceError,
+    workspaceReady,
+  ]);
 
   useEffect(() => {
     if (tourActive && !tourRequestedByUser) {
@@ -1271,6 +1288,7 @@ export function PocketMindApp({
       setProjects([]);
       setProjectDocumentLinks([]);
       setReviews({});
+      setBidDecisions({});
       setQuestionDraftsByDocumentId({});
       setDocumentTextSources({});
       setDocumentPagination({});
@@ -1319,6 +1337,11 @@ export function PocketMindApp({
       for (const [key, value] of Object.entries(current)) {
         if (!key.startsWith(documentId)) next[key] = value;
       }
+      return next;
+    });
+    setBidDecisions((current) => {
+      const next = { ...current };
+      delete next[documentId];
       return next;
     });
     if (selectedDocumentId === documentId) {
@@ -1753,11 +1776,27 @@ export function PocketMindApp({
 
   function exportAnalysis() {
     if (!analysis || !selectedDocument) return;
+    const bidDecision = bidDecisions[selectedDocument.id];
+    const exportPayload = {
+      document: selectedDocument.name,
+      analysis,
+      ...(bidDecision ? { bidDecision } : {}),
+    };
     downloadText(
       `${selectedDocument.name.replace(/\.(pdf|docx|xlsx)$/i, "")}-analysis.json`,
-      JSON.stringify({ document: selectedDocument.name, analysis }, null, 2),
+      JSON.stringify(exportPayload, null, 2),
       "application/json;charset=utf-8",
     );
+  }
+
+  async function updateBidDecision(documentId: string, decision: BidDecision | null) {
+    await saveBidDecisionRecord(documentId, decision);
+    setBidDecisions((current) => {
+      const next = { ...current };
+      if (decision) next[documentId] = decision;
+      else delete next[documentId];
+      return next;
+    });
   }
 
   if (!selectedDocument) {
@@ -2177,6 +2216,7 @@ export function PocketMindApp({
           )}
           {screen === "analysis" && (
             <AnalysisScreen
+              key={selectedDocument.id}
               document={selectedDocument}
               file={file}
               analysis={analysis}
@@ -2245,6 +2285,9 @@ export function PocketMindApp({
               voiceInputEnabled={preferences.voiceInputEnabled}
               answerSpeechEnabled={preferences.answerSpeechEnabled}
               onExport={exportAnalysis}
+              decision={bidDecisions[selectedDocument.id]}
+              onSaveDecision={(decision) => updateBidDecision(selectedDocument.id, decision)}
+              onClearDecision={() => updateBidDecision(selectedDocument.id, null)}
               aiProvider={preferences.aiProvider}
             />
           )}
@@ -2847,6 +2890,9 @@ function AnalysisScreen({
   voiceInputEnabled,
   answerSpeechEnabled,
   onExport,
+  decision,
+  onSaveDecision,
+  onClearDecision,
   aiProvider,
 }: {
   document: DocumentRecord;
@@ -2892,15 +2938,28 @@ function AnalysisScreen({
   voiceInputEnabled: boolean;
   answerSpeechEnabled: boolean;
   onExport: () => void;
+  decision: BidDecision | undefined;
+  onSaveDecision: (decision: BidDecision) => Promise<void>;
+  onClearDecision: () => Promise<void>;
   aiProvider?: import("@/lib/preferences").AiProvider;
 }) {
   const t = useT();
-  const [activeTab, setActiveTab] = useState<"analysis" | "summary" | "qa" | "compare">("analysis");
+  const [activeTab, setActiveTab] = useState<"analysis" | "summary" | "qa" | "compare" | "checks">(
+    "analysis",
+  );
   const [summaryExpanded, setSummaryExpanded] = useState(false);
   const [mobileTab, setMobileTab] = useState<"pdf" | "findings">("findings");
   const [analysisPanelOpen, setAnalysisPanelOpen] = useState(true);
   const [zoom, setZoom] = useState(100);
   const format = document.format ?? "pdf";
+  const termSourceLocations = useMemo(
+    () =>
+      document.sourceLocations ??
+      document.pages.map((_, index) =>
+        format === "pdf" ? `Page ${index + 1}` : `Source segment ${index + 1}`,
+      ),
+    [document.pages, document.sourceLocations, format],
+  );
   const hasPdfPagination = format === "pdf" && paginationVerified;
   const canNavigateSources = document.pages.length > 1;
   const sourceFile = format === "pdf" && hasPdfPagination ? file : null;
@@ -3261,7 +3320,7 @@ function AnalysisScreen({
         >
           {/* Tabs */}
           <div className="pm-analysis-tabs-header">
-            {(["analysis", "summary", "qa", "compare"] as const).map((tab) => {
+            {(["analysis", "summary", "qa", "compare", "checks"] as const).map((tab) => {
               const tabLabel =
                 tab === "analysis"
                   ? "Analysis"
@@ -3269,7 +3328,9 @@ function AnalysisScreen({
                     ? "Summary"
                     : tab === "qa"
                       ? "Q&A"
-                      : "Compare";
+                      : tab === "compare"
+                        ? "Compare"
+                        : t("analysis_tab_checks");
               return (
                 <button
                   key={tab}
@@ -3281,6 +3342,7 @@ function AnalysisScreen({
                   {tab === "summary" && <Sparkles size={14} />}
                   {tab === "qa" && <CircleHelp size={14} />}
                   {tab === "compare" && <Table2 size={14} />}
+                  {tab === "checks" && <ClipboardCheck size={14} />}
                   {tabLabel}
                 </button>
               );
@@ -3484,6 +3546,22 @@ function AnalysisScreen({
               onUnlink={onUnlinkEvidence}
               onCompare={onCompareEvidence}
               onCloudConsentChange={onEvidenceCloudConsentChange}
+            />
+          )}
+
+          {activeTab === "checks" && (
+            <AnalysisChecksPanel
+              key={document.id}
+              documentId={document.id}
+              pages={document.pages}
+              sourceLocations={termSourceLocations}
+              decision={decision}
+              onSelectSource={(index, excerpt) => {
+                onSelectSource(index, excerpt);
+                setMobileTab("pdf");
+              }}
+              onSaveDecision={onSaveDecision}
+              onClearDecision={onClearDecision}
             />
           )}
         </section>

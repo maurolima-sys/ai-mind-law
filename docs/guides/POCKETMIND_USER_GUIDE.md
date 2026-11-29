@@ -167,6 +167,8 @@ Use the source toolbar's **Zoom in** and **Zoom out** controls to adjust the PDF
 
 **Analysis run** block reports what produced the findings: _Firebase AI Logic_ (_“Not used”_ for demo, or _“Connected · response received”_), the _Model_, the _Evidence mode_ (_“Page-linked excerpts · checked against extracted text”_), and whether _Demo data_ is Yes/No.
 
+The **Checks & decision** tab scans the already-extracted text in this browser for a built-in list of literal obligation, threshold, and risk terms. Each result shows a short excerpt and source link. This is a deterministic word search, not an AI interpretation: a match does not prove a requirement or risk, and no match does not prove the document is clear. In the same tab, record a human **Go**, **Go with conditions**, or **No-go** decision. A rationale is required for the latter two. The decision stays in this browser and is included when you explicitly export the analysis JSON.
+
 **Document summary.** A one-paragraph summary of the tender, with the engine and date.
 
 **Filter chips.** Filter findings by type with counts: _All findings · Requirements · Deadlines · Specifications · Risks · Missing & inconsistencies_.
@@ -217,7 +219,7 @@ Evidence verification, compliance assessment and review status are independent: 
 **Exporting:**
 
 - **Export CSV** (Compliance matrix) downloads `pocketmind-compliance.csv` with columns: _Requirement, Category, Mandatory, Evidence, Page, Evidence verification, Compliance assessment, Review status, Previous status, Notes_.
-- **Export JSON** (Document analysis toolbar) downloads `{document-name}-analysis.json` containing the full `{ document, analysis }` object.
+- **Export JSON** (Document analysis toolbar) downloads `{document-name}-analysis.json` containing `{ document, analysis }` and, if recorded, the human-authored `bidDecision`.
 
 > Open a finding's source page and confirm the excerpt. Then set the **assessment** to say whether your submission meets the requirement (_Compliant_, _Partially compliant_, _Non-compliant_), and the **review status** to record your own check: _Reviewed_ when you've checked it but it needs a follow-up decision, _Approved_ when you sign it off.
 
