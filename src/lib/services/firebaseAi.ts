@@ -376,6 +376,13 @@ export async function generateWithModelFallback<T>(
       quotaSkip?: boolean;
     }) => void;
     localTimeoutMs?: number;
+    /** Cloud only: total budget for the complete model fallback chain. */
+    totalTimeoutMs?: number;
+    /**
+     * Cloud only: try at most this many models. The budget is shared evenly,
+     * so a short total budget needs fewer models to give each a usable attempt.
+     */
+    maxModels?: number;
     /** Called once per request with its model, outcome and duration (no text). */
     onAttempt?: (trace: AttemptTrace) => void;
     /**
@@ -420,7 +427,7 @@ export async function generateWithModelFallback<T>(
     }
   }
 
-  const deadline = Date.now() + TOTAL_GENERATION_BUDGET_MS;
+  const deadline = Date.now() + (options.totalTimeoutMs ?? TOTAL_GENERATION_BUDGET_MS);
   let lastError: unknown;
 
   // Ordem #5 — daily quota circuit breaker. Models marked as daily-quota
@@ -436,7 +443,10 @@ export async function generateWithModelFallback<T>(
   // remembered model that starts failing can still fall back.
   const startSteps = [...RETRY_STEPS.slice(firstIndex), ...RETRY_STEPS.slice(0, firstIndex)];
   const activeSteps = startSteps.filter((step) => !isDailyQuotaExhaustedModel(step.modelName));
-  const chain = activeSteps.length > 0 ? activeSteps : [startSteps[0] ?? RETRY_STEPS[0]];
+  const chain = (activeSteps.length > 0 ? activeSteps : [startSteps[0] ?? RETRY_STEPS[0]]).slice(
+    0,
+    Math.max(1, options.maxModels ?? RETRY_STEPS.length),
+  );
   const nextActiveStep = activeSteps[0];
   if (nextActiveStep) {
     for (const [skippedPos, skippedStep] of RETRY_STEPS.entries()) {

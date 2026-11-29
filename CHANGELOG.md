@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — bound hybrid inference retries
+
+- When the on-device pass fails in hybrid mode, the Cloud AI retry for that section now has 90 seconds in total instead of 180, and tries two models instead of three (`gemini-3.8-flash`, then `gemini-4-hydrogen`, or starting from the model that last answered). The budget is shared evenly, so two models get about 43 seconds each; three would get about 26 seconds, too little for a 16 000-character section.
+- This limit covers only the section where hybrid first falls back. Later sections in the same run go straight to Cloud AI with the full three-model chain and 180-second budget. Cloud-only mode is unchanged.
+- If that Cloud AI retry fails, each on-device recovery part (up to 4 000 characters) gets one 90-second attempt. A timed-out part ends the run instead of being retried at smaller sizes; an oversized-input error can still use smaller parts. A 16 000-character section can still take up to about 8 minutes in the worst case: 45 s on device, 90 s in the cloud, then four 90-second on-device parts in sequence.
+- Tests: `src/test/model-fallback.test.ts` (shorter total budget; each model gets a realistic share) and `src/test/processing-events.test.ts` (cloud failure followed by a timed-out on-device recovery).
+
 ### Changed — set expectations for on-device analysis time
 
 - Production runs showed Gemini Nano taking minutes per section, while a Cloud AI analysis of the sample finished in 1 min 31 s. The inference-policy text shown just above **Confirm and continue** now says so (en/pt/es): on-device-only analysis "can take several minutes per section… Cloud AI usually finishes a short tender in 1–2 minutes", and hybrid on-device steps "can take several minutes per section before the cloud fallback is used".

@@ -48,6 +48,9 @@ type Chunk = {
  * full on-device timeout, so the bound keeps a failing run from stalling.
  */
 const MAX_ON_DEVICE_TIMEOUT_SPLITS = 1;
+const HYBRID_LOCAL_FALLBACK_TIMEOUT_MS = 90_000;
+const HYBRID_CLOUD_FALLBACK_TIMEOUT_MS = 90_000;
+const HYBRID_CLOUD_FALLBACK_MAX_MODELS = 2;
 export type { InferenceSource } from "@/lib/services/inferenceSource";
 type ProgressUpdate = {
   phase: "preparing" | "analyzing";
@@ -876,6 +879,10 @@ export async function analyzeTender(
       try {
         const generated = await generateWithModelFallback("cloud", generateSection, {
           ...fallbackOptions,
+          totalTimeoutMs: HYBRID_CLOUD_FALLBACK_TIMEOUT_MS,
+          // Two models share 90 s (about 43 s each); three would get about 26 s,
+          // too little for a cloud-sized section.
+          maxModels: HYBRID_CLOUD_FALLBACK_MAX_MODELS,
           ...(preferredCloudModel ? { firstModel: preferredCloudModel } : {}),
         });
         recordResponse(generated);
@@ -926,7 +933,7 @@ export async function analyzeTender(
                         signal ? { signal } : undefined,
                       );
                     },
-                    { onAttempt },
+                    { onAttempt, localTimeoutMs: HYBRID_LOCAL_FALLBACK_TIMEOUT_MS },
                   );
                   recordResponse(localResult, true);
                   succeeded = true;
@@ -940,6 +947,7 @@ export async function analyzeTender(
                   if (/^The AI response\b|inference source|unexpected source/.test(detail)) {
                     throw error;
                   }
+                  if (/timed out/i.test(detail)) throw error;
                   subSize = Math.floor(subSize / 2);
                 }
               }

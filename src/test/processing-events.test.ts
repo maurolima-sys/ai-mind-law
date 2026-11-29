@@ -388,6 +388,24 @@ describe("analysis activity events", () => {
     expect(events.filter((event) => event.type === "response").length).toBe(1);
   });
 
+  it("ends hybrid recovery after one timed-out on-device fallback attempt", async () => {
+    const localModel = model(validResponse, "on_device");
+    localModel.generateContent
+      .mockRejectedValueOnce(new Error("On-device request failed"))
+      .mockRejectedValue(new Error("On-device inference timed out after 90 seconds."));
+    const cloudModel = model(validResponse, "in_cloud");
+    cloudModel.generateContent.mockRejectedValue(new Error("Cloud processing failed"));
+    mocks.createTenderModel.mockImplementation((preference: string) => ({
+      model: preference === "cloud" ? cloudModel : localModel,
+    }));
+
+    await expect(analyzeTender(["x".repeat(6000)], "hybrid", () => {})).rejects.toThrow(
+      /timed out/i,
+    );
+    expect(localModel.generateContent).toHaveBeenCalledTimes(2);
+    expect(cloudModel.generateContent).toHaveBeenCalledTimes(1);
+  });
+
   it("does not use local processing when cloud-only processing fails", async () => {
     const cloudModel = model(validResponse, "in_cloud");
     cloudModel.generateContent.mockRejectedValue(new Error("Cloud unavailable"));
