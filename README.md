@@ -2,7 +2,7 @@
 
 > **#BuildHybridAI 2026 submission — Web (Chrome) · production Cloud AI and hybrid cloud fallback last verified on 2026-11-29; availability is not guaranteed**
 
-**Live demo:** [ai-mind-law.vercel.app](https://ai-mind-law.vercel.app/) · **Source:** [maurolima-sys/ai-mind-law](https://github.com/maurolima-sys/ai-mind-law)
+**Live demo:** [ai-mind-law.vercel.app](https://ai-mind-law.vercel.app/) · **Demo video:** [YouTube](https://www.youtube.com/watch?v=SOgNUPxAylk) · **Source:** [maurolima-sys/ai-mind-law](https://github.com/maurolima-sys/ai-mind-law)
 
 ## What we built
 
