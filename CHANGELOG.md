@@ -7,6 +7,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — "View analysis results" showed the prepared demo instead of the live result
+
+- After a live analysis of the built-in fictional sample, **View analysis results** opened `/analysis/demo-tender`, which reloads the workspace. The sample was never saved, so that screen showed the prepared demo analysis and **Export JSON** exported the demo, not the run the person had just waited for. A live analysis of the sample is now saved in this browser and restored on load (`restoreDemoDocument`); the prepared demo is still used when no live run exists, and **Clear workspace** removes the saved run.
+- Checked locally: a hybrid run of the sample (54 findings) now opens as "Cloud AI (hybrid fallback)" with its execution report in the export.
+- Tests: `src/test/sample-live-analysis.test.ts`.
+
 ### Fixed — bound hybrid inference retries
 
 - When the on-device pass fails in hybrid mode, the Cloud AI retry for that section now has 90 seconds in total instead of 180, still across all three models (`gemini-3.8-flash` → `gemini-4-hydrogen` → `gemini-3.5-flash-lite`, or starting from the model that last answered), so each gets about 26 seconds. A two-model limit was tried and dropped: in a production hybrid run on 2026-11-28, the first two models each timed out at about 56 s and `gemini-3.5-flash-lite` answered in 6 s, so dropping the third model would have failed that section.

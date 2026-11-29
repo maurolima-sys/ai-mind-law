@@ -200,7 +200,11 @@ export async function loadLocalWorkspace(): Promise<LoadedLocalWorkspace> {
 }
 
 export async function saveDocumentRecord(document: DocumentRecord): Promise<void> {
-  if (document.source === "demo") return;
+  // The built-in sample is rebuilt on every load; only a live analysis of it
+  // is worth keeping, so the results screen can show it after navigation.
+  if (document.source === "demo" && (!document.analysis || document.analysis.mode === "demo")) {
+    return;
+  }
   const database = await openDatabase();
   try {
     const transaction = database.transaction(DOCUMENTS, "readwrite");

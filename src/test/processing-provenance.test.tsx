@@ -260,7 +260,8 @@ describe("processing provenance", () => {
     // Navigate back to processing — run state should show completed
     fireEvent.click(screen.getByRole("button", { name: "Processing" }));
     const status = await screen.findByRole("region", { name: "Firebase AI Logic status" });
-    expect(within(status).getByText("Completed")).toBeInTheDocument();
+    // Completion now waits for the sample's live result to be saved locally.
+    expect(await within(status).findByText("Completed")).toBeInTheDocument();
     await new Promise((resolve) => setTimeout(resolve, 2700));
     expect(within(status).getByText("Completed")).toBeInTheDocument();
   }, 40_000);

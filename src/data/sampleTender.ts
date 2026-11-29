@@ -590,3 +590,13 @@ export const DEFAULT_COMPLIANCE_ITEMS: ComplianceMatrixItem[] = [
     relevance: 62,
   },
 ];
+
+/**
+ * The built-in sample as the app should show it after a reload: the prepared
+ * demo, unless a live analysis of the sample was saved in this browser.
+ */
+export function restoreDemoDocument(saved: DocumentRecord | undefined): DocumentRecord {
+  const demo = buildDemoDocument();
+  if (!saved?.analysis || saved.analysis.mode === "demo") return demo;
+  return { ...demo, analysis: saved.analysis };
+}
