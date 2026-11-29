@@ -12,6 +12,7 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 - Rechecked the 2026-11-28 drift report against `main`: PRs #14 and #16 had already fixed its README, PRODUCT.md and guide items.
 - `STATUS.md`: baseline moved to `fc57091` (PR #25) with 246 unit tests in 46 files; recent work now lists PRs #14–#25; the finished drift-fix branch is no longer "in progress"; G4 is marked partly done (fixed on-device time notice, no per-document estimate).
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: test count is 246 tests in 46 files.
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: adds the 2026-11-28 production tests: the Cloud AI sample run (54 findings in 1 min 31 s), two hybrid runs of an uploaded 3-page PDF that the cloud fallback completed (6 min 12 s and 3 min 2 s, with the second run's per-model timings), and the on-device-only run that stopped at section 2 of 4.
 - `CLAUDE.md`: the server-only keys are `FIRECRAWL_API_KEY`, `MISTRAL_API_KEY` and `LLAMACLOUD_API_KEY`; `ELEVENLABS_API_KEY` is no longer used by the app.
 
 ### Changed — set expectations for on-device analysis time
