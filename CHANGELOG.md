@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Docs — record the 2026-11-29 production tests
+
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: adds the 2026-11-29 production test of build `1d10474` (Hybrid on the fictional sample without Gemini Nano: 57 findings in 1 min 37 s, `gemini-3.8-flash` timeout at 56 s, `gemini-4-hydrogen` answered in 37.6 s; the results screen and JSON export showed the live run) to the quick start and the "not yet verified" table; test count is 258 tests in 49 files.
+- `STATUS.md`: baseline moved to `1d10474` (PR #29) with 258 unit tests in 49 files; recent work lists PRs #26–#29; `gemini-4-hydrogen` is no longer listed as unverified in production, and the 90 s hybrid recovery with a real model is.
+
 ### Fixed — reloading the monitor went to the dashboard
 
 - The run shown on `/monitor` lives only in memory. Reloading the monitor, or opening it in another tab, found no run and redirected to `/`, away from the processing flow. It now returns to **Processing** (`/processing`, replacing the history entry), where runs start and the latest result is listed. A finished analysis is still opened from **View analysis results**.

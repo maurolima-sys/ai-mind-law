@@ -6,10 +6,10 @@
 
 | Field | Value |
 |-------|-------|
-| Commit | `fc57091` (merge PR #25) |
+| Commit | `1d10474` (merge PR #29) |
 | Branch | `main` |
 | Date | 2026-11-29 |
-| Tests | 249 unit tests passing across 46 files, plus the Playwright E2E suite (`bun run test:e2e`) |
+| Tests | 258 unit tests passing across 49 files, plus the Playwright E2E suite (`bun run test:e2e`) |
 | TypeScript | clean (`tsc --noEmit`) |
 | Build | `bun run build` succeeds |
 | Deploy | https://ai-mind-law.vercel.app/ |
@@ -34,10 +34,14 @@
 | #22 | Monitor opens the analysis after a finished run; App Check lockout guidance |
 | #23, #24 | Playwright E2E tests for the critical flows, run in CI; App Check errors real visitors hit are recognised |
 | #25 | Processing screen says how long on-device analysis takes and points to the faster cloud path |
+| #26 | STATUS.md, test counts and the evaluator walkthrough updated with the 2026-11-28 production tests |
+| #27 | Hybrid recovery is bounded: the first hybrid Cloud retry has 90 s across the three models, and each on-device recovery part one 90 s attempt with no smaller retries after a timeout |
+| #28 | "View analysis results" shows the live result of the built-in sample instead of the prepared demo; a first visit by deep link is no longer sent to the dashboard by the tour; `/monitor` without a run returns to Processing |
+| #29 | Empty commit only (preview rebuild trigger); no code change |
 
 ## In progress
 
-- `fix/docs-drift` — STATUS.md, test counts and the narration key name in `CLAUDE.md` brought up to date.
+- `fix/docs-production-2026-11-29` — STATUS.md and the evaluator walkthrough record the 2026-11-29 production tests.
 
 ## Performance plan
 
@@ -69,7 +73,7 @@ See `docs/PERFORMANCE_DIAGNOSIS.md`. AI inference accounts for more than 95% of 
 ## Not yet verified
 
 - Branch protection rules on `main`.
-- `gemini-4-hydrogen` responses in production (no real request made yet).
+- The 90 s hybrid Cloud retry and the on-device recovery parts (#27) with a real model: they run only when Gemini Nano is ready and then fails. Runs on 2026-11-29 had Gemini Nano unavailable, so the regular Cloud path was used.
 - The G2 speed-up in a production multi-section run (check `executionReport.sections[n].attemptLog` in an exported analysis).
 
 ## Known gaps
