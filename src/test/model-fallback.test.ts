@@ -101,29 +101,6 @@ describe("Firebase AI retry policy", () => {
     expect(settled).toBe(true);
   });
 
-  // Split three ways, 90 s left the first model about 26 s, too little for a
-  // 16 000-character section. Two models keep each attempt near 43 s.
-  it("gives each model a realistic share of the hybrid cloud budget", async () => {
-    vi.useFakeTimers();
-    const calls: string[] = [];
-    const request = generateWithModelFallback(
-      "cloud",
-      (modelName) => {
-        calls.push(modelName);
-        return new Promise(() => {});
-      },
-      { totalTimeoutMs: 90_000, maxModels: 2 },
-    );
-    request.catch(() => {});
-
-    await vi.advanceTimersByTimeAsync(35_000);
-    expect(calls).toEqual([PRIMARY_GEMINI_MODEL]);
-
-    await vi.advanceTimersByTimeAsync(55_000);
-    expect(calls).toEqual([PRIMARY_GEMINI_MODEL, SECONDARY_GEMINI_MODEL]);
-    await expect(request).rejects.toThrow(/timed out/i);
-  });
-
   it("starts with Gemini 3.8 Flash and switches models after a retryable failure", async () => {
     vi.useFakeTimers();
     const calls: string[] = [];

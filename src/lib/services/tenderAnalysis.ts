@@ -50,7 +50,6 @@ type Chunk = {
 const MAX_ON_DEVICE_TIMEOUT_SPLITS = 1;
 const HYBRID_LOCAL_FALLBACK_TIMEOUT_MS = 90_000;
 const HYBRID_CLOUD_FALLBACK_TIMEOUT_MS = 90_000;
-const HYBRID_CLOUD_FALLBACK_MAX_MODELS = 2;
 export type { InferenceSource } from "@/lib/services/inferenceSource";
 type ProgressUpdate = {
   phase: "preparing" | "analyzing";
@@ -880,9 +879,6 @@ export async function analyzeTender(
         const generated = await generateWithModelFallback("cloud", generateSection, {
           ...fallbackOptions,
           totalTimeoutMs: HYBRID_CLOUD_FALLBACK_TIMEOUT_MS,
-          // Two models share 90 s (about 43 s each); three would get about 26 s,
-          // too little for a cloud-sized section.
-          maxModels: HYBRID_CLOUD_FALLBACK_MAX_MODELS,
           ...(preferredCloudModel ? { firstModel: preferredCloudModel } : {}),
         });
         recordResponse(generated);
