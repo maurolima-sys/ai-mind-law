@@ -18,6 +18,7 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: adds the 2026-11-29 production test of build `1d10474` (Hybrid on the fictional sample without Gemini Nano: 57 findings in 1 min 37 s, `gemini-3.8-flash` timeout at 56 s, `gemini-4-hydrogen` answered in 37.6 s; the results screen and JSON export showed the live run) to the quick start and the "not yet verified" table; test count is 258 tests in 49 files.
 - `README.md`: the banner cites the latest production verification (2026-11-29) instead of 2026-11-20.
+- Demo video: the README header and the walkthrough submission checklist link the main demo video (`SOgNUPxAylk`); the walkthrough also links the later video and the Devpost page.
 - `.gitignore`: local tool folders (`.claude/`, `.codex/`), `_worktrees/`, internal working notes in `docs/governance/`, and every `*-analysis*.json` export at the root stay out of the repository.
 - `STATUS.md`: baseline moved to `1d10474` (PR #29) with 258 unit tests in 49 files; recent work lists PRs #26–#29; `gemini-4-hydrogen` is no longer listed as unverified in production, and the 90 s hybrid recovery with a real model is; the outdated "No automated E2E tests" gap is removed (Playwright runs in CI since PRs #23–#24).
 
