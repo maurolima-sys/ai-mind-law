@@ -26,6 +26,12 @@ Most hybrid AI demos run a single prompt against a fixed input. PocketMind AI is
 
 Procurement and tendering teams, consultants, and anyone who reviews public or private tenders. The workflow is: upload → choose processing mode → analyze → verify findings against their source → attach bidder evidence to requirements and compare it → track review status → export CSV or JSON.
 
+The Analysis screen also includes a local deterministic term check: literal obligation, threshold, and risk phrases link back to their source location and remain separate from AI findings. Reviewers can record a human Go, Go with conditions, or No-go decision with a rationale; it is stored in this browser and included in an explicit JSON export.
+
+See [document format support and limits](docs/FORMAT_SUPPORT_AND_LIMITS.md) for the current PDF, DOCX, XLSX, OCR, privacy, and validation boundaries.
+
+See [security and privacy](docs/SECURITY_AND_PRIVACY.md) for the current data flows, user controls, external providers, and shared-responsibility limits.
+
 ## Built during the submission period
 
 The repository began as a standard TanStack/Lovable starter during the submission period and was substantially rebuilt into PocketMind AI. Work completed during the submission period includes: Firebase AI Logic hybrid inference and App Check integration, local PDF/DOCX/XLSX extraction and storage, source verification, the compliance matrix with persistent per-requirement review tracking, bidder evidence linking and comparison, document Q&A with structured fact/hypothesis/unresolved separation, optional LlamaParse OCR for scanned PDFs (through a server function), optional Firecrawl external research (server-side only), and the Dashboard, Library, Document analysis, Compliance matrix, Risks, Processing & privacy, Settings, and Integrations screens. Historical production cloud responses do not independently establish the current enforcement configuration.

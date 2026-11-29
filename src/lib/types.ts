@@ -267,6 +267,16 @@ export interface Review {
   humanReview?: HumanReviewStatus;
   assessment?: ComplianceAssessment;
 }
+
+export type BidDecisionStatus = "go" | "go-with-conditions" | "no-go";
+
+/** A human-authored decision for one tender document, stored in the local browser workspace. */
+export interface BidDecision {
+  status: BidDecisionStatus;
+  rationale: string;
+  updatedAt: string;
+}
+
 export interface ChatCitation {
   page: number | null;
   sourceIndex?: number | null;

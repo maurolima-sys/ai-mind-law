@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added — local term checks and a human bid decision
+
+- **Checks & decision** tab on the Analysis screen. It scans the already-extracted text in the browser for a built-in list of literal obligation, threshold and risk terms (EN/PT/ES), shows each match with a short excerpt and a link to its source location, and sends nothing to an AI provider. Matches are labelled as literal term matches, not requirements, risks or compliance findings, and an empty result does not mean the document has none. Text is compared in Unicode NFC, so accented terms also match decomposed text from PDF extraction.
+- A human **Go / Go with conditions / No-go** decision per document, stored only in this browser's workspace. Go with conditions and No-go need a rationale; the decision can be revised or cleared, is removed with its document, and is included in **Export JSON** only when one has been saved. It is never derived from AI findings and is not sent to any model.
+- Docs: README, user guide, `docs/IMPLEMENTATION_PLAN_VISIBLETHREAD_LEARNINGS.md`, and new `docs/SECURITY_AND_PRIVACY.md` and `docs/FORMAT_SUPPORT_AND_LIMITS.md` (linked from the README and the walkthrough).
+- Tests: `src/test/term-checks.test.ts`, `src/test/bid-decision.test.ts`.
+
 ### Docs — record the 2026-11-29 production tests
 
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: adds the 2026-11-29 production test of build `1d10474` (Hybrid on the fictional sample without Gemini Nano: 57 findings in 1 min 37 s, `gemini-3.8-flash` timeout at 56 s, `gemini-4-hydrogen` answered in 37.6 s; the results screen and JSON export showed the live run) to the quick start and the "not yet verified" table; test count is 258 tests in 49 files.

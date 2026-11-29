@@ -137,6 +137,8 @@ In **Analysis**, the Q&A panel is available after text extraction:
 
 ## 8. Privacy and consent model
 
+See [Security and privacy: current deployment](../SECURITY_AND_PRIVACY.md) for the current data-flow and shared-responsibility summary. PocketMind does not claim an independent security certification, encrypted IndexedDB storage, or an air-gapped deployment.
+
 This is the core product differentiator:
 
 - PDF text is extracted **locally in the browser** with PDF.js — the file never leaves the device unless the user explicitly consents.
