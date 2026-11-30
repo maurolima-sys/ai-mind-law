@@ -298,7 +298,8 @@ function Metric({
   );
 }
 
-function findAnalysisItems(analysis: Analysis, t: TFn): Finding[] {
+export function findAnalysisItems(analysis: Analysis, t: TFn): Finding[] {
+  const missingHints = new Map((analysis.missingEvidence ?? []).map((hint) => [hint.item, hint]));
   return [
     ...analysis.requirements.map((item) => ({
       id: item.id,
@@ -347,17 +348,24 @@ function findAnalysisItems(analysis: Analysis, t: TFn): Finding[] {
       verified: item.evidence.verified,
       severity: item.severity,
     })),
-    ...analysis.missing.map((item, index) => ({
-      id: `missing-${index}`,
-      kind: "Missing information" as const,
-      title: item,
-      description: t("finding_missing_desc"),
-      page: null,
-      sourceIndex: null,
-      sourceLocation: null,
-      excerpt: null,
-      verified: false,
-    })),
+    ...analysis.missing.map((item, index) => {
+      const hint = missingHints.get(item);
+      return {
+        id: `missing-${index}`,
+        kind: "Missing information" as const,
+        title: item,
+        description: hint
+          ? t("finding_missing_possibly_answered", {
+              location: hint.sourceLocation ?? (hint.page ? `Page ${hint.page}` : "—"),
+            })
+          : t("finding_missing_desc"),
+        page: hint?.page ?? null,
+        sourceIndex: hint?.page ?? null,
+        sourceLocation: hint?.sourceLocation ?? null,
+        excerpt: hint?.excerpt ?? null,
+        verified: false,
+      };
+    }),
     ...analysis.inconsistencies.map((item, index) => ({
       id: `inconsistency-${index}`,
       kind: "Missing information" as const,

@@ -701,6 +701,8 @@
   finding_page: "Page {{page}}",
   finding_mandatory: "Mandatory",
   finding_optional: "Optional",
+  finding_missing_possibly_answered:
+    "Reported as missing, but {{location}} appears to cover it. Check the excerpt before relying on either.",
   finding_missing_desc: "Referenced or expected information was not found in the analyzed text.",
   finding_inconsistency_title: "Potential inconsistency",
   evidence_page_badge: "Page {{page}}",
