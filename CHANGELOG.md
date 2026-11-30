@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Docs — evaluator walkthrough: LlamaParse OCR verified locally
+
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: section 10 now records the 2026-11-30 end-to-end OCR test of a 3-page scanned PDF (local development server, not production: consent gate, OCR of 3/3 pages, Hybrid cloud-fallback analysis with 66 and then 79 findings, the two interface fixes in PRs #37 and #38, OCR failure not tested). Adds a "Scanned PDFs (optional OCR)" walkthrough, states in the privacy section that the LlamaParse consent is separate from the Firebase cloud consent, and updates the local test count to 288 tests in 54 files at `063f425`.
+- `README.md` and the walkthrough: the scanned-PDF OCR test is no longer described as pending or unverified; both now say it passed locally and is still unverified in production. Both record the 2026-11-30 production test of build `1c4599a` (Hybrid on the fictional sample: 2 min 14 s, 19 findings, answered by `gemini-3.5-flash-lite`; consent redirect and Compliance matrix checked), the walkthrough's expected time becomes 1–3 minutes, and the top bar's horizontal overflow below about 970 px is recorded as a known layout gap.
+
 ### Fixed — missing items that the pages answer are now shown with their evidence
 
 - A scanned RFP listed the delivery address, the scored evaluation criteria, the clarification contact and the bond requirement as missing although each was on its pages. The merge now checks four topics (address, evaluation criteria with point values, contact e-mail, bonds) against the extracted page text. A matching missing item is kept, not removed, and is shown with the page and excerpt that appear to answer it, so a reviewer can confirm or dismiss it. Items asking for a detail the text cannot prove (bond amount, contact name, website) are never flagged (`src/lib/services/missingReconciliation.ts`, optional `Analysis.missingEvidence`).
