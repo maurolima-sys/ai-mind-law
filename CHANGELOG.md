@@ -10,7 +10,7 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 ### Fixed — "Confirm and continue" looked stuck on scanned PDFs
 
 - On a fully scanned PDF the app correctly returned to Processing with the LlamaParse OCR panel as the next step, but the panel rendered far below the fold with no scroll or focus change, so the click appeared to do nothing. The panel is now scrolled into view and focused when it appears.
-- Tests: `src/test/processing-extraction-stall.test.tsx`.
+- Tests: `src/test/processing-extraction-stall.test.tsx`. Commit `6d4164a`, PR #37.
 
 ### Fixed — dark theme contrast and access
 
