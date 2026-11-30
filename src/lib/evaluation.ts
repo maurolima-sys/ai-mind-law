@@ -343,8 +343,7 @@ export const emptyRecord = (): EvaluationRecord => ({
 });
 export const emptyEvaluation = (): EvaluationState => ({ version: 1, records: {}, history: [] });
 export const evaluationStorageKey = (userId: string) => `${EVALUATION_STORAGE_PREFIX}.${userId}`;
-export const evaluationEnabled = (flag: string | undefined, development: boolean) =>
-  flag === "true" || (flag === undefined && development);
+export { evaluationEnabled } from "./evaluationFlag";
 
 export function parseEvaluation(raw: string | null): EvaluationState {
   if (raw === null) return emptyEvaluation();
