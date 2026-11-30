@@ -51,7 +51,7 @@ CI also runs `bunx eslint` on an explicit file list in `ci.yml` (between the tes
 
 ## Environment / secrets
 
-- Copy `.env.example` to `.env.local` (never commit it). `VITE_FIREBASE_*` and the reCAPTCHA site key are public client config; `FIRECRAWL_API_KEY`, `MISTRAL_API_KEY` (tour narration) and `LLAMACLOUD_API_KEY` (OCR) are server-only and must never be `VITE_*`.
+- Copy `.env.example` to `.env.local` (never commit it). `VITE_FIREBASE_*` and the reCAPTCHA site key are public client config; `FIRECRAWL_API_KEY`, `ELEVENLABS_API_KEY` and `MISTRAL_API_KEY` (tour narration; the server voices only the tour's own step texts, `src/lib/tourNarrationText.ts`) and `LLAMACLOUD_API_KEY` (OCR) are server-only and must never be `VITE_*`.
 - App Check debug token (`VITE_FIREBASE_APPCHECK_DEBUG_TOKEN`) is dev-only, injected via `define` only outside production builds — never commit or publish it. `LOVABLE_API_KEY` must never appear in browser code.
 
 ## Git

@@ -16,6 +16,7 @@ import {
   stopTourNarration,
   synthesiseTourStep,
 } from "@/lib/services/tourNarration.functions";
+import { tourStepText } from "@/lib/tourNarrationText";
 
 // â”€â”€â”€ types & constants â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
@@ -150,10 +151,8 @@ export function shouldAutoStartTour(pathname: string): boolean {
   return shouldStart;
 }
 
-/** Build the narration text for a step: title. body. */
-function stepText(title: string, body: string): string {
-  return `${title}. ${body}`;
-}
+/** The narration text for a step; the server voices only these exact texts. */
+const stepText = tourStepText;
 
 // â”€â”€â”€ narration hook â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
