@@ -147,6 +147,14 @@ export interface ExecutionReport {
   stages?: StageTimings;
 }
 
+export interface MissingEvidenceHint {
+  item: string;
+  topic: "address" | "evaluation" | "contact" | "bonding";
+  page: number | null;
+  sourceLocation: string | null;
+  excerpt: string;
+}
+
 export interface Analysis {
   mode: ProcessingMode;
   processingSource?: ProcessingSource;
@@ -158,6 +166,8 @@ export interface Analysis {
   specifications: Specification[];
   risks: Risk[];
   missing: string[];
+  /** Missing items the extracted pages appear to answer; shown for human review, never removed. */
+  missingEvidence?: MissingEvidenceHint[];
   inconsistencies: string[];
   generatedAt: string;
   executionReport?: ExecutionReport;

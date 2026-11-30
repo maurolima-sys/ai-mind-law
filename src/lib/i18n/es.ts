@@ -688,6 +688,8 @@ export const es: Translations = {
   finding_page: "Página {{page}}",
   finding_mandatory: "Obligatorio",
   finding_optional: "Opcional",
+  finding_missing_possibly_answered:
+    "Indicado como ausente, pero {{location}} parece cubrirlo. Revisa el extracto antes de confiar en cualquiera de las dos conclusiones.",
   finding_missing_desc: "Información referenciada o esperada no se encontró en el texto analizado.",
   finding_inconsistency_title: "Posible inconsistencia",
   evidence_page_badge: "Página {{page}}",

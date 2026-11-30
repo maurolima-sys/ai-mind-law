@@ -32,7 +32,7 @@ import {
   type GeminiModelName,
 } from "@/lib/services/firebaseAi";
 import { scoreConfidence } from "@/lib/services/evidence";
-import { reconcileMissing } from "@/lib/services/missingReconciliation";
+import { findMissingEvidence, reconcileMissing } from "@/lib/services/missingReconciliation";
 import type { InferenceSource } from "@/lib/services/inferenceSource";
 import type { PreferenceLocale } from "@/lib/preferences";
 
@@ -469,6 +469,12 @@ function mergeFindings(
     });
   });
 
+  const missing = reconcileMissing(
+    [...new Set(records.flatMap((record) => record.missing))],
+    deadlines,
+  );
+  const missingEvidence = findMissingEvidence(missing, pages, sourceLocations, paginationVerified);
+
   const processingSource = resolveProcessingSource(sources, preference);
   const mode =
     processingSource === "on-device" ? "local" : processingSource === "hybrid" ? "hybrid" : "cloud";
@@ -489,7 +495,8 @@ function mergeFindings(
     deadlines,
     specifications,
     risks,
-    missing: reconcileMissing([...new Set(records.flatMap((record) => record.missing))], deadlines),
+    missing,
+    ...(missingEvidence.length > 0 ? { missingEvidence } : {}),
     inconsistencies: [...new Set(records.flatMap((record) => record.inconsistencies))],
     generatedAt: new Date().toISOString(),
     executionReport,
