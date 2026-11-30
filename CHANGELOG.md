@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — horizontal page scroll in narrower windows
+
+- Between about 760 and 1000 px of window width, with the sidebar open, Processing and Compliance scrolled sideways. Causes: grids without `minmax(0, 1fr)` grew to their content's minimum width (processing, analysis, compliance and risk screens); the three processing cards used `repeat(3, 1fr)`; the confirmation bar, the flow footer and the compliance toolbar could not wrap; and the 860 px rule hiding the workspace label lost to a later rule of equal specificity, so the top bar pushed the workspace menu out of view. The cards now wrap by available width, those bars wrap only when needed, and below 860 px the top bar hides the workspace label and the Firebase status text (the status dot and the button's accessible name remain). Wide desktop layouts are unchanged.
+- Tests: `e2e/narrow-layout.spec.ts` (no horizontal scroll and a reachable workspace menu on `/`, `/processing` and `/compliance` at 760, 900 and 1000 px).
+
 ### Fixed — missing items that the pages answer are now shown with their evidence
 
 - A scanned RFP listed the delivery address, the scored evaluation criteria, the clarification contact and the bond requirement as missing although each was on its pages. The merge now checks four topics (address, evaluation criteria with point values, contact e-mail, bonds) against the extracted page text. A matching missing item is kept, not removed, and is shown with the page and excerpt that appear to answer it, so a reviewer can confirm or dismiss it. Items asking for a detail the text cannot prove (bond amount, contact name, website) are never flagged (`src/lib/services/missingReconciliation.ts`, optional `Analysis.missingEvidence`).
