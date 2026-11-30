@@ -125,47 +125,51 @@ function eventMessage(event: MonitorEvent, t: ReturnType<typeof useT>) {
   }
 }
 
-// ─── Section sound ────────────────────────────────────────────────────────────
+// ─── Completion sound ─────────────────────────────────────────────────────────
 
-function playValidationBeep() {
+/** A short, quiet two-note chime (E5 → A5), generated in the browser. */
+function playCompletionChime() {
   try {
     const ctx = new AudioContext();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(660, ctx.currentTime + 0.12);
-    gain.gain.setValueAtTime(0.18, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
-    osc.start(ctx.currentTime);
-    osc.stop(ctx.currentTime + 0.25);
-    osc.onended = () => void ctx.close();
+    void ctx.resume?.().catch(() => undefined);
+    const notes: Array<[number, number]> = [
+      [659.25, 0],
+      [880, 0.12],
+    ];
+    notes.forEach(([frequency, offset], index) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = "sine";
+      const start = ctx.currentTime + offset;
+      osc.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.12, start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.32);
+      osc.start(start);
+      osc.stop(start + 0.34);
+      if (index === notes.length - 1) osc.onended = () => void ctx.close();
+    });
   } catch {
-    // AudioContext unavailable — silent fallback
+    // Audio unavailable or blocked: completion is still shown on screen.
   }
 }
 
-function useSectionSound(events: MonitorEvent[], soundEnabled: boolean) {
-  const playedRef = useRef(new Set<string>());
-  const unlockedRef = useRef(false);
-
-  // Unlock AudioContext on the first user gesture that starts the analysis
+/**
+ * Chimes once when a run this monitor watched moves to "completed" (set only
+ * after evidence verification and saving). Opening the monitor on a finished
+ * run, a failure, or a re-render never chimes.
+ */
+function useCompletionSound(status: MonitorState["status"], soundEnabled: boolean) {
+  const previousRef = useRef(status);
   useEffect(() => {
-    if (unlockedRef.current) return;
-    unlockedRef.current = true;
-  }, []);
-
-  useEffect(() => {
-    if (!soundEnabled) return;
-    const last = events[events.length - 1];
-    if (last?.type !== "output-validated") return;
-    const key = `${last.section}/${last.total}`;
-    if (playedRef.current.has(key)) return;
-    playedRef.current.add(key);
-    playValidationBeep();
-  }, [events, soundEnabled]);
+    const previous = previousRef.current;
+    previousRef.current = status;
+    if (!soundEnabled || status !== "completed" || previous === "completed") return;
+    if (previous !== "running" && previous !== "waiting") return;
+    playCompletionChime();
+  }, [status, soundEnabled]);
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -193,7 +197,7 @@ export function ProcessingMonitor({
   const latest = monitor.events[monitor.events.length - 1];
   const canClose = monitor.status !== "running" && monitor.status !== "waiting";
 
-  useSectionSound(monitor.events, sectionSoundEnabled);
+  useCompletionSound(monitor.status, sectionSoundEnabled);
 
   // Tick elapsed time every second while running
   useEffect(() => {
@@ -375,14 +379,14 @@ export function ProcessingMonitor({
 
       {/* ── Right column: heading + activity + results ── */}
       <div className="pm-monitor-content">
-        <div className="pm-monitor-heading">
+        <div className="pm-monitor-heading" data-testid="monitor-heading">
           <div>
             <h1 id="pm-monitor-title" ref={headingRef} tabIndex={-1} style={{ outline: "none" }}>
               {t("monitor_title")}
             </h1>
             <p className="pm-monitor-document">{monitor.documentName}</p>
           </div>
-          <div style={{ textAlign: "right" }}>
+          <div className="pm-monitor-heading-side">
             <span className={`pm-monitor-state is-${monitor.status}`}>{statusLabel}</span>
             {monitor.startedAt ? (
               <p className="pm-monitor-elapsed" aria-live="off">
@@ -391,6 +395,16 @@ export function ProcessingMonitor({
             ) : monitor.status === "running" ? (
               <p className="pm-monitor-elapsed">{t("monitor_indeterminate")}</p>
             ) : null}
+            {monitor.status === "completed" && monitor.result && (
+              <button
+                type="button"
+                className="pm-button pm-button--primary pm-monitor-top-cta"
+                onClick={onOpenResults}
+              >
+                {t("monitor_view_results")}
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            )}
           </div>
         </div>
 
@@ -495,10 +509,6 @@ export function ProcessingMonitor({
                     </div>
                   ))}
               </div>
-              <button type="button" className="pm-monitor-cta" onClick={onOpenResults}>
-                <span>{t("monitor_view_results")}</span>
-                <ArrowRight size={18} aria-hidden="true" className="pm-monitor-cta-arrow" />
-              </button>
             </div>
             <div className="pm-monitor-next-steps">
               <strong>{t("monitor_next_steps_title")}</strong>

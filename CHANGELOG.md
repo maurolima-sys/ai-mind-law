@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Improved — one completion cue on the Processing monitor
+
+- When an analysis finishes (status "completed" is set only after evidence verification and saving), the monitor plays one short, quiet two-note chime generated in the browser, and shows a primary **View analysis results** button beside the status at the top, visible without scrolling; it opens the analysis of that run. It is now the only results button on the monitor: the duplicate in the page header and the one in the results card are removed (the header still links back to Processing while a run is running, waiting, failed or cancelled). The previous beep after every validated section is removed. No chime when the monitor opens on a finished run, on a failure, on re-render, or when audio is unavailable or blocked. The existing Settings switch now reads "Completion sound" (same stored preference). English, Portuguese and Spanish copy.
+- Tests: `src/test/monitor-completion-cue.test.tsx`; `src/test/processing-monitor.test.tsx` and `src/test/monitor-back-link.test.tsx` now expect a single results button. The evaluator walkthrough describes the new completion state.
+
 ### Fixed — horizontal page scroll in narrower windows
 
 - Between about 760 and 1000 px of window width, with the sidebar open, Processing and Compliance scrolled sideways. Causes: grids without `minmax(0, 1fr)` grew to their content's minimum width (processing, analysis, compliance and risk screens); the three processing cards used `repeat(3, 1fr)`; the confirmation bar, the flow footer and the compliance toolbar could not wrap; and the 860 px rule hiding the workspace label lost to a later rule of equal specificity, so the top bar pushed the workspace menu out of view. The cards now wrap by available width, those bars wrap only when needed, and below 860 px the top bar hides the workspace label and the Firebase status text (the status dot and the button's accessible name remain). Wide desktop layouts are unchanged.
