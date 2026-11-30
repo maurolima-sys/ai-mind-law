@@ -13,10 +13,12 @@ import {
   ChevronRight,
   CircleHelp,
   ClipboardCheck,
+  Columns2,
   Cloud,
   Compass,
   Copy,
   ExternalLink,
+  FileDown,
   FileCheck2,
   FilePlus2,
   FileText,
@@ -29,6 +31,7 @@ import {
   LockKeyhole,
   Maximize2,
   Minimize2,
+  Maximize,
   MoreHorizontal,
   Moon,
   PanelLeftClose,
@@ -454,6 +457,7 @@ export function PocketMindApp({
     }
   }
   const [sidebarExpanded, setSidebarExpanded] = useState(true);
+  const [readingAnalysisMode, setReadingAnalysisMode] = useState(false);
   const [search, setSearch] = useState("");
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const [questionDraftsByDocumentId, setQuestionDraftsByDocumentId] = useState<
@@ -1933,7 +1937,9 @@ export function PocketMindApp({
   }
 
   return (
-    <div className="pm-app">
+    <div
+      className={`pm-app${readingAnalysisMode && screen === "analysis" ? " is-reading-analysis" : ""}`}
+    >
       <aside
         id="pm-workspace-sidebar"
         className={`pm-sidebar${sidebarExpanded ? "" : " is-collapsed"}`}
@@ -2614,6 +2620,8 @@ export function PocketMindApp({
               onSaveDecision={(decision) => updateBidDecision(selectedDocument.id, decision)}
               onClearDecision={() => updateBidDecision(selectedDocument.id, null)}
               aiProvider={preferences.aiProvider}
+              readingAnalysisMode={readingAnalysisMode}
+              onReadingAnalysisModeChange={setReadingAnalysisMode}
             />
           )}
           {screen === "risks" && (
@@ -3219,6 +3227,8 @@ function AnalysisScreen({
   onSaveDecision,
   onClearDecision,
   aiProvider,
+  readingAnalysisMode,
+  onReadingAnalysisModeChange,
 }: {
   document: DocumentRecord;
   file: File | null;
@@ -3267,6 +3277,8 @@ function AnalysisScreen({
   onSaveDecision: (decision: BidDecision) => Promise<void>;
   onClearDecision: () => Promise<void>;
   aiProvider?: import("@/lib/preferences").AiProvider;
+  readingAnalysisMode: boolean;
+  onReadingAnalysisModeChange: (open: boolean) => void;
 }) {
   const t = useT();
   const [activeTab, setActiveTab] = useState<"analysis" | "summary" | "qa" | "compare" | "checks">(
@@ -3276,6 +3288,16 @@ function AnalysisScreen({
   const [mobileTab, setMobileTab] = useState<"pdf" | "findings">("findings");
   const [analysisPanelOpen, setAnalysisPanelOpen] = useState(true);
   const [zoom, setZoom] = useState(100);
+  const [readingMode, setReadingMode] = useState(false);
+  const [fitMode, setFitMode] = useState<"none" | "width" | "page">("none");
+  const immersiveScrollRef = useRef<HTMLDivElement | null>(null);
+  const splitScrollRef = useRef<HTMLDivElement | null>(null);
+  const splitDragRef = useRef(false);
+  const splitWorkspaceRef = useRef<HTMLDivElement | null>(null);
+  const [pdfPaneRatio, setPdfPaneRatio] = useState(58);
+  const findingsPanelRef = useRef<HTMLElement | null>(null);
+  const splitAnalysisScrollRef = useRef<number | null>(null);
+  const readingDialogRef = useRef<HTMLDialogElement | null>(null);
   const format = document.format ?? "pdf";
   const termSourceLocations = useMemo(
     () =>
@@ -3288,6 +3310,113 @@ function AnalysisScreen({
   const hasPdfPagination = format === "pdf" && paginationVerified;
   const canNavigateSources = document.pages.length > 1;
   const sourceFile = format === "pdf" && hasPdfPagination ? file : null;
+
+  function handleSourceSelection(index: number, excerpt: string | null, requirementId?: string) {
+    onSelectSource(index, excerpt, requirementId);
+    if (readingAnalysisMode) {
+      requestAnimationFrame(() =>
+        splitScrollRef.current
+          ?.querySelector(`[data-page="${index}"]`)
+          ?.scrollIntoView({ block: "start" }),
+      );
+    }
+  }
+
+  function resizeReadingSplit(clientX: number) {
+    const bounds = splitWorkspaceRef.current?.getBoundingClientRect();
+    if (!bounds?.width) return;
+    setPdfPaneRatio(Math.max(32, Math.min(72, ((clientX - bounds.left) / bounds.width) * 100)));
+  }
+
+  function openFullscreenReader() {
+    if (!sourceFile) return;
+    // Remember where the reader was in the analysis column, so coming back
+    // from the fullscreen PDF restores the split exactly as it was.
+    if (readingAnalysisMode) {
+      splitAnalysisScrollRef.current = findingsPanelRef.current?.scrollTop ?? null;
+    }
+    onReadingAnalysisModeChange(false);
+    setFitMode("none");
+    setReadingMode(true);
+  }
+
+  function openSplitReader() {
+    setReadingMode(false);
+    onReadingAnalysisModeChange(true);
+    const savedScroll = splitAnalysisScrollRef.current;
+    splitAnalysisScrollRef.current = null;
+    requestAnimationFrame(() => {
+      if (savedScroll !== null && findingsPanelRef.current) {
+        findingsPanelRef.current.scrollTop = savedScroll;
+      }
+      splitScrollRef.current
+        ?.querySelector(`[data-page="${activePage}"]`)
+        ?.scrollIntoView({ block: "start" });
+    });
+  }
+
+  useEffect(() => {
+    if (!readingMode) return;
+    const dialog = readingDialogRef.current;
+    if (dialog && !dialog.open) {
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    }
+    return () => {
+      if (!dialog?.open) return;
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    };
+  }, [readingMode]);
+
+  function downloadOriginal() {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const link = globalThis.document.createElement("a");
+    link.href = url;
+    link.download = document.name;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function goToReaderPage(page: number) {
+    onSelectSource(page, null);
+    immersiveScrollRef.current
+      ?.querySelector(`[data-page="${page}"]`)
+      ?.scrollIntoView({ block: "start" });
+  }
+
+  function updateReaderPageFromScroll() {
+    const pages = immersiveScrollRef.current?.querySelectorAll<HTMLElement>(".pm-immersive-page");
+    if (!pages?.length) return;
+    const scrollTop = immersiveScrollRef.current?.getBoundingClientRect().top ?? 0;
+    let nearestPage = activePage;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    pages.forEach((page, index) => {
+      const distance = Math.abs(page.getBoundingClientRect().top - scrollTop);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestPage = index + 1;
+      }
+    });
+    if (nearestPage !== activePage) onSelectSource(nearestPage, null);
+  }
+
+  function updateSplitPageFromScroll() {
+    const pages = splitScrollRef.current?.querySelectorAll<HTMLElement>(".pm-immersive-page");
+    if (!pages?.length) return;
+    const scrollTop = splitScrollRef.current?.getBoundingClientRect().top ?? 0;
+    let nearestPage = activePage;
+    let nearestDistance = Number.POSITIVE_INFINITY;
+    pages.forEach((page, index) => {
+      const distance = Math.abs(page.getBoundingClientRect().top - scrollTop);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearestPage = index + 1;
+      }
+    });
+    if (nearestPage !== activePage) onSelectSource(nearestPage, null);
+  }
   const filterOptions = [
     { id: "all", label: t("filter_all"), count: totalFindings },
     {
@@ -3326,7 +3455,7 @@ function AnalysisScreen({
   if (!analysis) {
     if (document.pages.some((page) => page.trim())) {
       return (
-        <div className="pm-analysis-screen">
+        <div className={`pm-analysis-screen${readingAnalysisMode ? " is-reading-analysis" : ""}`}>
           {panelToggle}
           <div className={`pm-analysis-layout${analysisPanelOpen ? "" : " is-panel-collapsed"}`}>
             <section className="pm-panel pm-source-panel">
@@ -3350,7 +3479,7 @@ function AnalysisScreen({
                       className="pm-icon-button"
                       aria-label={t("source_prev_page")}
                       disabled={activePage <= 1}
-                      onClick={() => onSelectSource(activePage - 1, null)}
+                      onClick={() => handleSourceSelection(activePage - 1, null)}
                     >
                       <ChevronLeft size={17} />
                     </button>
@@ -3366,7 +3495,7 @@ function AnalysisScreen({
                       className="pm-icon-button"
                       aria-label={t("source_next_page")}
                       disabled={activePage >= document.pages.length}
-                      onClick={() => onSelectSource(activePage + 1, null)}
+                      onClick={() => handleSourceSelection(activePage + 1, null)}
                     >
                       <ChevronRight size={17} />
                     </button>
@@ -3397,7 +3526,7 @@ function AnalysisScreen({
                 cloudConsent={cloudConsent}
                 paginationVerified={hasPdfPagination}
                 onOpenProcessing={onOpenProcessing}
-                onSelectPage={(index, excerpt) => onSelectSource(index, excerpt ?? null)}
+                onSelectPage={(index, excerpt) => handleSourceSelection(index, excerpt ?? null)}
                 onModelResponse={onModelResponse}
                 voiceInputEnabled={voiceInputEnabled}
                 answerSpeechEnabled={answerSpeechEnabled}
@@ -3413,7 +3542,33 @@ function AnalysisScreen({
   const processingSource = analysisProcessingSource(analysis);
 
   return (
-    <div className="pm-analysis-screen">
+    <div className={`pm-analysis-screen${readingAnalysisMode ? " is-reading-analysis" : ""}`}>
+      {readingAnalysisMode && (
+        <div className="pm-analysis-reading-toolbar" aria-label={t("source_reading_analysis")}>
+          <div className="pm-reading-title">
+            <FileText size={17} aria-hidden="true" />
+            <strong title={document.name}>{document.name}</strong>
+            <span className="pm-reading-badge">{t("source_reading_analysis")}</span>
+          </div>
+          <div className="pm-reading-controls">
+            <button
+              type="button"
+              className="pm-reading-mode-switch"
+              onClick={() => onReadingAnalysisModeChange(false)}
+            >
+              {t("source_standard_analysis")}
+            </button>
+            <button
+              type="button"
+              className="pm-reading-mode-switch"
+              disabled={!sourceFile}
+              onClick={openFullscreenReader}
+            >
+              <Maximize2 size={14} /> {t("source_fullscreen_pdf")}
+            </button>
+          </div>
+        </div>
+      )}
       {/* Document header */}
       <div className="pm-doc-subheader-aligned">
         <div className="pm-doc-sub-left">
@@ -3544,10 +3699,20 @@ function AnalysisScreen({
       {/* Split-screen layout */}
       {panelToggle}
       <div
-        className={`pm-analysis-layout${analysisPanelOpen ? "" : " is-panel-collapsed"} pm-analysis-layout--mobile-${mobileTab}`}
+        ref={readingAnalysisMode ? splitWorkspaceRef : undefined}
+        className={`pm-analysis-layout${analysisPanelOpen ? "" : " is-panel-collapsed"} pm-analysis-layout--mobile-${mobileTab}${readingAnalysisMode ? " pm-analysis-layout--reading-analysis" : ""}`}
+        style={
+          readingAnalysisMode
+            ? {
+                gridTemplateColumns: `minmax(0, ${pdfPaneRatio}fr) 8px minmax(0, ${100 - pdfPaneRatio}fr)`,
+              }
+            : undefined
+        }
       >
         {/* Left: source viewer */}
-        <section className="pm-panel pm-source-panel pm-analysis-mobile-panel--pdf">
+        <section
+          className={`pm-panel pm-source-panel pm-analysis-mobile-panel--pdf${readingAnalysisMode ? " is-reading-analysis" : ""}`}
+        >
           {/* Viewer toolbar */}
           <div className="pm-viewer-toolbar">
             <div className="pm-toolbar-group">
@@ -3556,7 +3721,7 @@ function AnalysisScreen({
                 className="pm-toolbar-icon-btn"
                 aria-label={t("source_prev_page")}
                 disabled={activePage <= 1}
-                onClick={() => onSelectSource(activePage - 1, null)}
+                onClick={() => handleSourceSelection(activePage - 1, null)}
               >
                 <ChevronLeft size={15} />
               </button>
@@ -3570,7 +3735,7 @@ function AnalysisScreen({
                 className="pm-toolbar-icon-btn"
                 aria-label={t("source_next_page")}
                 disabled={activePage >= document.pages.length}
-                onClick={() => onSelectSource(activePage + 1, null)}
+                onClick={() => handleSourceSelection(activePage + 1, null)}
               >
                 <ChevronRight size={15} />
               </button>
@@ -3595,27 +3760,47 @@ function AnalysisScreen({
               >
                 <ZoomIn size={14} />
               </button>
-              <button
-                type="button"
-                className="pm-toolbar-icon-btn"
-                aria-label={t(analysisPanelOpen ? "source_expand" : "source_restore")}
-                onClick={() => setAnalysisPanelOpen((open) => !open)}
-              >
-                {analysisPanelOpen ? <Maximize2 size={14} /> : <Minimize2 size={14} />}
-              </button>
+              {format === "pdf" && (
+                <button
+                  type="button"
+                  className="pm-toolbar-icon-btn"
+                  aria-label={t("source_reading_analysis")}
+                  onClick={() => onReadingAnalysisModeChange(true)}
+                >
+                  <Columns2 size={15} />
+                </button>
+              )}
+              {sourceFile && (
+                <button
+                  type="button"
+                  className="pm-toolbar-icon-btn"
+                  aria-label={t("source_expand")}
+                  onClick={openFullscreenReader}
+                >
+                  <Maximize2 size={14} />
+                </button>
+              )}
             </div>
           </div>
-          <SourceDocumentViewer
-            file={sourceFile}
-            format={format}
-            name={document.name}
-            pageText={pageText}
-            pageNumber={activePage}
-            pageCount={document.pages.length}
-            sourceLocation={sourceLocation}
-            excerpt={activeExcerpt}
-            zoom={zoom}
-          />
+          <div
+            className={`pm-source-display${readingAnalysisMode ? " is-reading-analysis" : ""}`}
+            ref={readingAnalysisMode ? splitScrollRef : undefined}
+            onScroll={readingAnalysisMode ? updateSplitPageFromScroll : undefined}
+          >
+            <SourceDocumentViewer
+              file={sourceFile}
+              format={format}
+              name={document.name}
+              pageText={pageText}
+              pageNumber={activePage}
+              pageCount={document.pages.length}
+              sourceLocation={sourceLocation}
+              excerpt={activeExcerpt}
+              zoom={zoom}
+              immersive={readingAnalysisMode}
+              fitMode={readingAnalysisMode ? "width" : "none"}
+            />
+          </div>
           {/* Thumbnail strip */}
           {document.pages.length > 1 && (
             <div className="pm-thumbnail-strip">
@@ -3624,7 +3809,7 @@ function AnalysisScreen({
                   key={idx}
                   type="button"
                   className={`pm-thumb-box${activePage === idx + 1 ? " is-active" : ""}`}
-                  onClick={() => onSelectSource(idx + 1, null)}
+                  onClick={() => handleSourceSelection(idx + 1, null)}
                   aria-label={`Page ${idx + 1}`}
                 >
                   {idx + 1}
@@ -3637,9 +3822,41 @@ function AnalysisScreen({
           )}
         </section>
 
+        {readingAnalysisMode && (
+          <div
+            className="pm-reading-splitter"
+            role="separator"
+            aria-label={t("source_resize_panels")}
+            aria-orientation="vertical"
+            aria-valuemin={32}
+            aria-valuemax={72}
+            aria-valuenow={Math.round(pdfPaneRatio)}
+            tabIndex={0}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft") setPdfPaneRatio((ratio) => Math.max(32, ratio - 2));
+              if (event.key === "ArrowRight") setPdfPaneRatio((ratio) => Math.min(72, ratio + 2));
+            }}
+            onPointerDown={(event) => {
+              splitDragRef.current = true;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={(event) => {
+              if (splitDragRef.current) resizeReadingSplit(event.clientX);
+            }}
+            onPointerUp={(event) => {
+              splitDragRef.current = false;
+              event.currentTarget.releasePointerCapture(event.pointerId);
+            }}
+            onPointerCancel={() => {
+              splitDragRef.current = false;
+            }}
+          />
+        )}
+
         {/* Right: tabbed analysis panel */}
         <section
           id="pm-analysis-side-panel"
+          ref={findingsPanelRef}
           className="pm-findings-panel pm-analysis-mobile-panel--findings"
           hidden={!analysisPanelOpen}
         >
@@ -3743,7 +3960,7 @@ function AnalysisScreen({
                               type="button"
                               onClick={() => {
                                 if (finding.sourceIndex !== null) {
-                                  onSelectSource(
+                                  handleSourceSelection(
                                     finding.sourceIndex,
                                     finding.excerpt,
                                     finding.kind === "Requirement" ? finding.id : undefined,
@@ -3840,7 +4057,7 @@ function AnalysisScreen({
               cloudConsent={cloudConsent}
               paginationVerified={hasPdfPagination}
               onOpenProcessing={onOpenProcessing}
-              onSelectPage={(index, excerpt) => onSelectSource(index, excerpt ?? null)}
+              onSelectPage={(index, excerpt) => handleSourceSelection(index, excerpt ?? null)}
               onModelResponse={onModelResponse}
               voiceInputEnabled={voiceInputEnabled}
               answerSpeechEnabled={answerSpeechEnabled}
@@ -3882,7 +4099,7 @@ function AnalysisScreen({
               sourceLocations={termSourceLocations}
               decision={decision}
               onSelectSource={(index, excerpt) => {
-                onSelectSource(index, excerpt);
+                handleSourceSelection(index, excerpt);
                 setMobileTab("pdf");
               }}
               onSaveDecision={onSaveDecision}
@@ -3891,6 +4108,134 @@ function AnalysisScreen({
           )}
         </section>
       </div>
+      {readingMode &&
+        format === "pdf" &&
+        createPortal(
+          <dialog
+            ref={readingDialogRef}
+            className="pm-reading-mode"
+            aria-label={t("source_reading_mode")}
+            onClose={() => setReadingMode(false)}
+            onCancel={() => setReadingMode(false)}
+          >
+            <header className="pm-reading-toolbar">
+              <div className="pm-reading-title">
+                <FileText size={18} aria-hidden="true" />
+                <h1 title={document.name}>{document.name}</h1>
+                <span className="pm-reading-badge">{t("source_reading_mode")}</span>
+              </div>
+              <div className="pm-reading-controls">
+                <button
+                  type="button"
+                  className="pm-toolbar-icon-btn"
+                  aria-label={t("source_prev_page")}
+                  disabled={activePage <= 1}
+                  onClick={() => goToReaderPage(activePage - 1)}
+                >
+                  <ChevronLeft size={17} />
+                </button>
+                <span className="pm-page-counter-pill">
+                  {t("source_page_of", { page: activePage, total: document.pages.length })}
+                </span>
+                <button
+                  type="button"
+                  className="pm-toolbar-icon-btn"
+                  aria-label={t("source_next_page")}
+                  disabled={activePage >= document.pages.length}
+                  onClick={() => goToReaderPage(activePage + 1)}
+                >
+                  <ChevronRight size={17} />
+                </button>
+                <span className="pm-reading-divider" />
+                <button
+                  type="button"
+                  className="pm-toolbar-icon-btn"
+                  aria-label={t("source_zoom_out")}
+                  disabled={zoom <= 50}
+                  onClick={() => {
+                    setFitMode("none");
+                    setZoom((value) => Math.max(50, value - 10));
+                  }}
+                >
+                  <ZoomOut size={16} />
+                </button>
+                <span className="pm-zoom-pill">{zoom}%</span>
+                <button
+                  type="button"
+                  className="pm-toolbar-icon-btn"
+                  aria-label={t("source_zoom_in")}
+                  disabled={zoom >= 200}
+                  onClick={() => {
+                    setFitMode("none");
+                    setZoom((value) => Math.min(200, value + 10));
+                  }}
+                >
+                  <ZoomIn size={16} />
+                </button>
+                <button
+                  type="button"
+                  className={`pm-reading-fit${fitMode === "width" ? " is-active" : ""}`}
+                  aria-label={t("source_fit_width")}
+                  onClick={() => setFitMode("width")}
+                >
+                  <Maximize2 size={15} />
+                  <span>{t("source_fit_width")}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`pm-reading-fit${fitMode === "page" ? " is-active" : ""}`}
+                  aria-label={t("source_fit_page")}
+                  onClick={() => setFitMode("page")}
+                >
+                  <Maximize size={15} />
+                  <span>{t("source_fit_page")}</span>
+                </button>
+                <button type="button" className="pm-reading-fit" onClick={openSplitReader}>
+                  <Columns2 size={15} />
+                  <span>{t("source_reading_analysis")}</span>
+                </button>
+                <button
+                  type="button"
+                  className="pm-toolbar-icon-btn"
+                  aria-label={t("source_download")}
+                  disabled={!file}
+                  onClick={downloadOriginal}
+                >
+                  <FileDown size={17} />
+                </button>
+                <button
+                  type="button"
+                  className="pm-reading-close"
+                  aria-label={t("source_close_reading_mode")}
+                  onClick={() => setReadingMode(false)}
+                >
+                  <X size={17} />
+                  <span>{t("source_close_reading_mode")}</span>
+                </button>
+              </div>
+            </header>
+            <div
+              className="pm-reading-scroll"
+              ref={immersiveScrollRef}
+              onScroll={updateReaderPageFromScroll}
+            >
+              <SourceDocumentViewer
+                file={sourceFile}
+                format={format}
+                name={document.name}
+                pageText={pageText}
+                pageNumber={activePage}
+                pageCount={document.pages.length}
+                sourceLocation={sourceLocation}
+                excerpt={null}
+                zoom={zoom}
+                immersive
+                fitMode={fitMode}
+              />
+            </div>
+          </dialog>,
+          globalThis.document.body,
+        )}
     </div>
   );
 }

@@ -87,7 +87,7 @@ describe("processing provenance", () => {
     expect(window.history.scrollRestoration).toBe("manual");
   });
 
-  it("zooms the source text and expands and restores the document viewer", async () => {
+  it("offers reading with analysis for the text-only demo and explains the missing original PDF", async () => {
     renderApp();
     const navigation = await screen.findByRole("navigation", { name: "Main navigation" });
     fireEvent.click(within(navigation).getByRole("button", { name: "Analysis" }));
@@ -113,16 +113,25 @@ describe("processing provenance", () => {
     expect(screen.getByText("200%")).toBeInTheDocument();
     expect(zoomIn).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Expand" }));
-    expect(screen.getByRole("button", { name: "Show analysis panel" })).toHaveAttribute(
-      "aria-expanded",
-      "false",
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Restore" }));
-    expect(screen.getByRole("button", { name: "Hide analysis panel" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    expect(
+      screen.getByText(
+        "This illustrative sample has extracted text only; no original PDF file is attached.",
+      ),
+    ).toHaveAttribute("role", "note");
+    expect(screen.queryByRole("button", { name: "Expand" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Reading + Analysis" }));
+    // Regression: the mode class went only on the "no analysis yet" branch, so a
+    // document with an analysis kept the full page and an 8000 px tall layout.
+    const analysisScreen = document.querySelector(".pm-analysis-screen");
+    expect(analysisScreen).toHaveClass("is-reading-analysis");
+    expect(document.querySelector(".pm-app")).toHaveClass("is-reading-analysis");
+    expect(screen.getByRole("button", { name: "Fullscreen PDF" })).toBeDisabled();
+    expect(
+      screen.getByRole("separator", { name: "Resize PDF and analysis panels" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Q&A" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Standard analysis" }));
+    expect(screen.queryByRole("button", { name: "Fullscreen PDF" })).not.toBeInTheDocument();
   }, 40_000);
 
   it("collapses navigation and analysis without losing the question draft", async () => {
