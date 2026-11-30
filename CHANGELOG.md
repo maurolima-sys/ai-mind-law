@@ -7,6 +7,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — cloud consent survives Processing → Analysis for the same document
+
+- With Cloud AI selected, the Q&A panel's "Review cloud consent" link opened Processing. Turning the consent switch on there and choosing **Ask about this document** led back to an Analysis screen that still refused with "Enable cloud consent in Processing & privacy, or choose on-device only.", and Processing showed the switch off again (reproduced in production, build `9bcc67c`). Cause: every screen route mounts its own `PocketMindApp`, and consent was only component state, so the route change discarded it.
+- New `src/lib/sessionProcessing.ts` keeps the document id, mode and consent in module memory for the life of the page. Nothing is written to localStorage, sessionStorage or IndexedDB, so a reload still clears consent ("Consent is never saved"). A new mount restores consent only for the same document. Switching document, switching to on-device or the sample, unticking the switch and saving new preferences all still revoke consent, now through one `revokeCloudConsent()` helper that also clears the in-memory record.
+- Verification: new `src/test/cloud-consent-round-trip.test.tsx` mounts one app per route as production does. It gives consent on Processing, clicks the real **Ask about this document** button and asks that the Q&A no longer shows "Review cloud consent". That case failed before the fix. Two guard cases check that consent is not carried over to another document and is never written to browser storage.
+
 ### Docs — evaluator walkthrough matches v0.6.2
 
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: §5 now describes the panels as they are (source left, analysis right), the five analysis tabs, Checks & decision (deterministic term checks and the human bid decision) and Reading + Analysis, and says which of these were checked in production (build `4c30d02`, after PR #49) versus locally and in a Vercel Preview. §10 states that each row names its environment (local, Preview, production). §11 gives the current test count: 318 tests in 60 files, all passing, at main `4c30d02`. §12 adds the version label (`v0.6.2`, checked in production) and the status of the evaluation rubric: excluded from builds without the dashboard flag since PR #48, but still readable in production while the flag remains set there.
