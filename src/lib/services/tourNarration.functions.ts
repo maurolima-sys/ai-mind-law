@@ -1,19 +1,20 @@
 /**
- * Tour narration — Mistral Voxtral TTS (server function) with browser
- * speechSynthesis as automatic fallback.
- *
- * Server path: POST /v1/audio/speech → { audio_data: "<base64 mp3>" }
- * Fallback: browser speechSynthesis (no network, no key required).
+ * Tour narration — server voice (ElevenLabs, then Mistral Voxtral; see
+ * `src/lib/tourNarrationTts.ts`) with browser speechSynthesis as automatic
+ * fallback. The server only voices the tour's own step texts.
  */
 
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+import { synthesiseNarration, type NarrationAudio } from "@/lib/tourNarrationTts";
 
 // ─── availability ─────────────────────────────────────────────────────────────
 
-/** Returns true when either Mistral TTS or browser speechSynthesis is usable. */
+/** Returns true when a server voice or browser speechSynthesis is usable. */
 export async function checkTourNarrationAvailability(): Promise<boolean> {
   if (typeof window === "undefined") return false;
-  return true; // Mistral server fn always available; speechSynthesis is fallback
+  return true; // server voice is tried first; speechSynthesis is the fallback
 }
 
 // ─── locale → BCP-47 lang hint (fallback only) ────────────────────────────────
@@ -39,29 +40,23 @@ export function stopTourNarration(): void {
 
 // ─── server function ──────────────────────────────────────────────────────────
 
-const _synthesiseMistral = createServerFn({ method: "POST" })
-  .validator((d: { text: string }) => d)
-  .handler(async ({ data }) => {
-    const key = process.env["MISTRAL_API_KEY"];
-    if (!key) return { audioBase64: "" };
+const inputSchema = z.object({
+  locale: z.enum(["en", "pt", "es"]),
+  text: z.string().min(1).max(2_000),
+});
 
-    const res = await fetch("https://api.mistral.ai/v1/audio/speech", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${key}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: "voxtral-mini-tts-latest",
-        input: data.text,
-        voice: "en_paul_neutral",
-      }),
-    });
+// Per-instance cache: replaying the tour does not pay for the same step twice.
+const audioCache = new Map<string, NarrationAudio>();
 
-    if (!res.ok) return { audioBase64: "" };
-
-    const json = (await res.json()) as { audio_data?: string };
-    return { audioBase64: json.audio_data ?? "" };
+const _synthesiseOnServer = createServerFn({ method: "POST" })
+  .validator((d: unknown) => inputSchema.parse(d))
+  .handler(async ({ data }): Promise<NarrationAudio> => {
+    const cacheKey = `${data.locale}:${data.text}`;
+    const cached = audioCache.get(cacheKey);
+    if (cached) return cached;
+    const audio = await synthesiseNarration(data, { env: process.env, fetch });
+    if (audio.provider !== "none") audioCache.set(cacheKey, audio);
+    return audio;
   });
 
 // ─── synthesise ───────────────────────────────────────────────────────────────
@@ -71,7 +66,7 @@ export interface SynthesiseResult {
 }
 
 /**
- * Speak `text` using Mistral TTS (server) or browser speechSynthesis (fallback).
+ * Speak `text` using the server voice or browser speechSynthesis (fallback).
  * Resolves when audio ends or immediately if both paths are unavailable.
  */
 export async function synthesiseTourStep({
@@ -83,12 +78,13 @@ export async function synthesiseTourStep({
 
   stopTourNarration();
 
-  // ── Mistral path ────────────────────────────────────────────────────────────
+  // ── server voice (ElevenLabs → Mistral) ────────────────────────────────────
   try {
-    const result = await _synthesiseMistral({ data: { text: data.text } });
+    const locale = data.locale === "pt" || data.locale === "es" ? data.locale : "en";
+    const result = await _synthesiseOnServer({ data: { text: data.text, locale } });
     if (result.audioBase64) {
       return new Promise((resolve, reject) => {
-        const src = `data:audio/mp3;base64,${result.audioBase64}`;
+        const src = `data:${result.mimeType || "audio/mpeg"};base64,${result.audioBase64}`;
         const audio = new Audio(src);
         _audio = audio;
         audio.onended = () => {

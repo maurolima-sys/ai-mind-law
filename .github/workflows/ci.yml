@@ -60,6 +60,10 @@ jobs:
           src/test/missing-evidence-findings.test.ts
           src/lib/services/discoverDocuments.functions.ts
           src/lib/types.ts
+          src/lib/tourNarrationText.ts
+          src/lib/tourNarrationTts.ts
+          src/lib/services/tourNarration.functions.ts
+          src/test/tour-narration-tts.test.ts
           src/components/pocketmind/AnalysisChecksPanel.tsx
           src/lib/services/termChecks.ts
           src/test/analysis-checks-panel.test.tsx
