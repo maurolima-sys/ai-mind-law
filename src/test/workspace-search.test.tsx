@@ -94,7 +94,9 @@ describe("workspace header controls", () => {
 
     expect(screen.getByRole("region", { name: "Workspace search" })).toBeInTheDocument();
     const results = within(screen.getByRole("region", { name: "Workspace search" }));
-    expect(results.getAllByRole("button", { name: /Riverside Civic Centre/ })).toHaveLength(3);
+    expect(
+      results.getAllByRole("button", { name: /Northbridge Smart LED Street Lighting/ }),
+    ).toHaveLength(3);
     expect(results.getByRole("button", { name: /Referenced Annex D/ })).toBeInTheDocument();
     fireEvent.click(results.getByRole("button", { name: /Referenced Annex D/ }));
     await act(async () => {

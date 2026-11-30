@@ -13,6 +13,14 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 - New `src/components/pocketmind/LocalDate.tsx` (`LocalDate`, `useLocalDateFormatter`, `useHydrated`): during server rendering and hydration a stored date shows as its UTC ISO form (`2026-11-10`) and "today" stays empty; right after hydration both switch to the viewer's locale and time zone. Used by the dashboard date, the analysis summary date, the saved-result notice and the bid decision timestamp.
 - Tests: `src/test/local-date-hydration.test.tsx` renders on the server under one locale (or day) and hydrates under another; all three cases failed with React's hydration mismatch before the fix. Commit `4558dd4`.
 
+### Fixed — the published build and the sample now agree with themselves
+
+- The build label said `v0.4.0` while the in-app changelog announced 0.6.2: the version was a literal in `vite.config.ts`. `package.json` now carries `"version": "0.6.2"` and the build reads it from there.
+- The illustrative sample was named "Riverside Civic Centre - Construction Tender.pdf" (project "Riverside City Council") while its pages are the City of Northbridge LED street-lighting tender NB-2026-114, and it was "analysed" on 12 May 2025 though added on 10 Nov 2026. It is now "Northbridge Smart LED Street Lighting - Tender NB-2026-114.pdf", project "City of Northbridge", analysed 10 Nov 2026.
+- The analysis screen stated twice that the prepared sample analysis is illustrative (the workspace banner and an inline warning). The inline warning now shows only for an AI analysis of the sample, which the banner does not cover.
+- In the Reading + Analysis split, the analysis tab bar scrolled sideways and clipped "Checks & decision" (term checks and the human bid decision). The tabs now fit on one row at 1440 px and wrap to a second row in narrower panels instead of clipping.
+- Verification: new `src/test/demo-consistency.test.ts` (version source, sample name and date) and a new case in `src/test/processing-provenance.test.tsx` (one illustrative notice) failed before the fix and pass after. Tab layout checked in the browser at 1440x900 (5 tabs on one row, label `v0.6.2`) and 1024x768 (wraps, nothing clipped); jsdom cannot measure layout, so no unit test for it.
+
 ### Improved — immersive PDF reading mode
 
 - Added Reading + Analysis alongside Standard Analysis and Fullscreen PDF. The split mode reuses the existing findings panel, supports independent PDF/analysis scrolling, page/source synchronization, a keyboard and pointer adjustable divider, and PDF/analysis tabs on mobile. Fullscreen reading retains PDF.js rendering, navigation, zoom, fit-to-width/page and original-file download. The viewer hides its duplicate filename/page caption while immersive.
