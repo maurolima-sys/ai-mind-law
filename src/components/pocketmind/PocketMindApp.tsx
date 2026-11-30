@@ -2143,7 +2143,7 @@ export function PocketMindApp({
                 onClick={() => setFirebasePopoverOpen((o) => !o)}
               >
                 <span className="pm-status-dot" />
-                {firebaseStatusLabel}
+                <span className="pm-firebase-badge-label">{firebaseStatusLabel}</span>
               </button>
               {firebasePopoverOpen && (
                 <div
