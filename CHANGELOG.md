@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — "Confirm and continue" looked stuck on scanned PDFs
+
+- On a fully scanned PDF the app correctly returned to Processing with the LlamaParse OCR panel as the next step, but the panel rendered far below the fold with no scroll or focus change, so the click appeared to do nothing. The panel is now scrolled into view and focused when it appears.
+- Tests: `src/test/processing-extraction-stall.test.tsx`. Commit `6d4164a`, PR #37.
+
 ### Fixed — dark theme contrast and access
 
 - Replaced fixed white UI surfaces and fixed dark text with the existing theme tokens, added dark semantic surfaces for status panels, and made the guided-analysis card adapt to dark mode. Added a persistent light/dark control in the top bar so either appearance can be selected from any screen.

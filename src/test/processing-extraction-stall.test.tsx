@@ -134,6 +134,44 @@ describe("ProcessingScreen extraction states", () => {
   });
 });
 
+describe("ProcessingScreen OCR panel visibility", () => {
+  // Regression: after "Confirm and continue" on a fully scanned PDF the app
+  // correctly returned to Processing with the LlamaParse panel, but the panel
+  // rendered ~1800px below the fold with no scroll or focus, so the click
+  // looked like it did nothing.
+  it("scrolls the OCR panel into view and focuses it when it appears", async () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      const props = baseProps({ document: uploadDoc({ source: "upload" }) });
+      const { rerender } = render(
+        <LocaleProvider>
+          <ProcessingScreen {...props} />
+        </LocaleProvider>,
+      );
+      expect(scrollIntoView).not.toHaveBeenCalled();
+
+      rerender(
+        <LocaleProvider>
+          <ProcessingScreen {...props} showExternalOcrPrompt ocrPageNumbers={[1, 2, 3]} />
+        </LocaleProvider>,
+      );
+
+      const panel = screen
+        .getByText(/3 pages have little or no selectable text/i)
+        .closest("section");
+      expect(panel).not.toBeNull();
+      expect(document.activeElement).toBe(panel);
+      // Deferred past the app's two-frame route scroll reset.
+      await vi.waitFor(() => expect(scrollIntoView).toHaveBeenCalled());
+      expect(scrollIntoView.mock.contexts[0]).toBe(panel);
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+});
+
 describe("pagesNeedingExternalOcr — utility-office-rfp.pdf regression", () => {
   // Simulates a PDF like utility-office-rfp.pdf: mostly rich text pages with a
   // few short table/header pages. Before the 30% threshold fix, a single short

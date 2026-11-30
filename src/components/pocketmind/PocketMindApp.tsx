@@ -4568,6 +4568,31 @@ export function ProcessingScreen({
     screenRef.current?.focus({ preventScroll: true });
   }, []);
 
+  // A scanned PDF sends the user back here with the OCR panel as the next
+  // step. It renders far below the fold, so bring it into view and move
+  // focus to it; otherwise "Confirm and continue" looks like it did nothing.
+  const ocrPanelRef = useRef<HTMLElement>(null);
+  const ocrPanelVisible =
+    showExternalOcrPrompt && document.source === "upload" && choice !== "demo";
+  useEffect(() => {
+    if (!ocrPanelVisible) return;
+    ocrPanelRef.current?.focus({ preventScroll: true });
+    // The app resets scroll to the top two animation frames after every route
+    // change (see the location effect in PocketMindApp). Scroll one frame
+    // later so the reset does not undo it when we arrive from /monitor.
+    const frames: number[] = [];
+    const after = (depth: number) => {
+      frames.push(
+        requestAnimationFrame(() => {
+          if (depth > 0) after(depth - 1);
+          else ocrPanelRef.current?.scrollIntoView?.({ block: "start" });
+        }),
+      );
+    };
+    after(2);
+    return () => frames.forEach((frame) => cancelAnimationFrame(frame));
+  }, [ocrPanelVisible]);
+
   return (
     <div ref={screenRef} tabIndex={-1} className="pm-processing-screen" style={{ outline: "none" }}>
       <div className="pm-setup-header">
@@ -4959,8 +4984,14 @@ export function ProcessingScreen({
         </div>
       </div>
 
-      {showExternalOcrPrompt && document.source === "upload" && choice !== "demo" && (
-        <section className="pm-external-ocr-panel" aria-live="polite">
+      {ocrPanelVisible && (
+        <section
+          ref={ocrPanelRef}
+          tabIndex={-1}
+          className="pm-external-ocr-panel"
+          aria-live="polite"
+          style={{ outline: "none", scrollMarginTop: "80px" }}
+        >
           <div className="pm-external-ocr-heading">
             <AlertCircle size={18} />
             <div>
