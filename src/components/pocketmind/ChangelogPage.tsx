@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   GitCommitHorizontal,
   Globe,
+  LayoutPanelLeft,
   Map,
   Mic,
   Package,
@@ -12,6 +13,7 @@ import {
   ScrollText,
   Shield,
   Sparkles,
+  SplitSquareHorizontal,
   Volume2,
   Wrench,
   Zap,
@@ -42,11 +44,230 @@ interface Release {
 
 const RELEASES: Release[] = [
   {
+    version: "0.6.2",
+    label: "Term checks, bid decision & OCR polish",
+    date: "2026-11-30",
+    commit: "6245b66",
+    status: "latest",
+    summary:
+      "Local deterministic term checks and a human Go/No-go bid decision added to the Analysis screen. Dark theme contrast improved, workspace search (Ctrl+K) added. Guided tour persists across route changes. OCR panel scrolls into view after consent. Scanned-PDF false-positive missing items fixed. Narrow-window horizontal scroll fixed. Reading + Analysis split workspace for uploaded PDFs. LlamaParse OCR verified end-to-end on local dev (2026-11-30).",
+    icon: SplitSquareHorizontal,
+    iconColor: "var(--pm-green)",
+    changes: [
+      {
+        kind: "added",
+        text: "Local deterministic term checks on the Analysis screen: obligation, threshold, and risk phrases link back to their source location, separate from AI findings.",
+      },
+      {
+        kind: "added",
+        text: "Human bid decision on the Analysis screen: reviewers record Go, Go with conditions, or No-go with a rationale. Stored in IndexedDB and included in JSON export.",
+      },
+      {
+        kind: "added",
+        text: "Reading + Analysis split workspace for uploaded PDFs: side-by-side source viewer and findings panel.",
+      },
+      {
+        kind: "added",
+        text: "Workspace search (Ctrl+K) and dark theme contrast improvements. Header controls and tour persistence across route changes.",
+      },
+      {
+        kind: "fixed",
+        text: "Guided tour now survives route changes — tour state is preserved when navigating between screens.",
+      },
+      {
+        kind: "fixed",
+        text: "OCR panel scrolls into view automatically after Confirm and continue on scanned PDFs.",
+      },
+      {
+        kind: "fixed",
+        text: "Processing screen shows one clear next action when a scanned PDF needs OCR, instead of multiple conflicting options.",
+      },
+      {
+        kind: "fixed",
+        text: "Submission deadline no longer listed as missing when another section of the document already provides it.",
+      },
+      {
+        kind: "fixed",
+        text: "Missing items that are answered on a specific page now show their page number and excerpt.",
+      },
+      {
+        kind: "fixed",
+        text: "Horizontal page scroll stopped in narrower windows (760–1000 px). Covered by e2e/narrow-layout.spec.ts at 760, 900, and 1000 px.",
+      },
+      {
+        kind: "fixed",
+        text: "nav_processing i18n key used in monitor header. Prettier formatting and compliance test assertions corrected.",
+      },
+      {
+        kind: "fixed",
+        text: "On-device split depth increased to 2 with per-split timeout. OCR polling updated to use ?expand=text and handle FAILED status.",
+      },
+      {
+        kind: "note",
+        text: "2026-11-30 verified: LlamaParse OCR end-to-end on local dev server — 3-page image-only PDF, 3/3 pages extracted, Hybrid cloud fallback analysed (66 findings, 57 source-verified). Not yet verified in production.",
+      },
+    ],
+  },
+  {
+    version: "0.6.1",
+    label: "Hybrid recovery, E2E tests & pipeline timing",
+    date: "2026-11-28",
+    commit: "f4f03ca",
+    status: "stable",
+    summary:
+      "Bounded hybrid recovery prevents a failing section from stalling for minutes. Gemini 4 Hydrogen added as second cloud fallback. Sticky fallback model: later sections start at the model that last answered. Per-attempt and per-stage timings in the execution report. Playwright end-to-end tests for critical flows. Compliance matrix made scannable with review always in view. Scroll-to-top fixed across all navigation paths.",
+    icon: LayoutPanelLeft,
+    iconColor: "var(--pm-blue)",
+    changes: [
+      {
+        kind: "fixed",
+        text: "Hybrid recovery bounded: a failing section can no longer stall for minutes. On-device pass gets 45 s, cloud retry gets 90 s across all three models, on-device recovery parts get 90 s each.",
+      },
+      {
+        kind: "fixed",
+        text: "All three models kept in the hybrid Cloud retry chain — previously the chain was truncated after the first model.",
+      },
+      {
+        kind: "added",
+        text: "Gemini 4 Hydrogen (gemini-4-hydrogen) added as the second cloud fallback model. Chain: gemini-3.8-flash → gemini-4-hydrogen → gemini-3.5-flash-lite.",
+      },
+      {
+        kind: "added",
+        text: "Sticky fallback model: later sections of the same run start at the Gemini model that last answered, skipping models already known to be unavailable.",
+      },
+      {
+        kind: "added",
+        text: "Per-attempt and per-stage timings in the execution report: extractMs, ocrMs, deviceInitMs, evidenceMs, and per-section durationMs.",
+      },
+      {
+        kind: "added",
+        text: "Playwright end-to-end tests for critical flows: sample analysis, cloud E2E, narrow layout at 760/900/1000 px.",
+      },
+      {
+        kind: "added",
+        text: "ProcessingMonitor: diagnostic timeout (90 s), elapsed counter, single-use consent, and richer failure classification.",
+      },
+      {
+        kind: "added",
+        text: "On-device time estimate shown before analysis starts so users know how long to expect.",
+      },
+      {
+        kind: "fixed",
+        text: "Analysis opens from the monitor after a finished run — previously the results button did not navigate.",
+      },
+      {
+        kind: "fixed",
+        text: "Tiny sections merged so each model call receives real text instead of near-empty chunks.",
+      },
+      {
+        kind: "fixed",
+        text: "Timed-out on-device section retried as two smaller ones locally before cloud fallback.",
+      },
+      {
+        kind: "fixed",
+        text: "forcedCloudFallback persisted across loop iterations (ANALYSIS-01) — previously cloud fallback was lost between sections.",
+      },
+      {
+        kind: "fixed",
+        text: "rechunk event emitted after hybrid fallback re-chunking so monitor section totals stay consistent.",
+      },
+      {
+        kind: "added",
+        text: "Compliance matrix: review panel always visible; matrix is scannable without horizontal scrolling.",
+      },
+      {
+        kind: "fixed",
+        text: "Scroll-to-top fixed across all navigation paths using useLayoutEffect in ProcessingScreen (root cause: GuidedTour focus-restore fired on mount).",
+      },
+      {
+        kind: "note",
+        text: "2026-11-28 production test: Hybrid analysis of fictional sample completed in 2 min 14 s with 19 findings. gemini-3.8-flash and gemini-4-hydrogen did not answer; gemini-3.5-flash-lite answered. Results screen showed Cloud AI (hybrid fallback), 17 source-verified findings, 8 compliance requirements.",
+      },
+    ],
+  },
+  {
+    version: "0.6.0",
+    label: "URL routing & monitor stability",
+    date: "2026-11-26",
+    commit: "9fb0e7a",
+    status: "stable",
+    summary:
+      "Full URL-based routing for all screens with deep-link support. Upload modal added. /monitor moved to a top-level route to fix TanStack Router rendering issues. Multiple navigation and state-sync fixes for the processing and analysis flows.",
+    icon: Zap,
+    iconColor: "var(--pm-purple)",
+    changes: [
+      {
+        kind: "added",
+        text: "URL-based routing for all screens: /analysis/$docId, /processing?doc=, /monitor. Deep links work for first-time visitors.",
+      },
+      {
+        kind: "added",
+        text: "Upload document modal accessible from any screen via the Add a document button.",
+      },
+      {
+        kind: "fixed",
+        text: "/monitor moved to a top-level route to avoid TanStack Router parent-child rendering issue with /processing.",
+      },
+      {
+        kind: "fixed",
+        text: "Navigate to /processing/run before async work so run state is set when the route mounts.",
+      },
+      {
+        kind: "fixed",
+        text: "Raw App Check throttled error replaced with a clean user-facing message.",
+      },
+      {
+        kind: "fixed",
+        text: "Null text fields in AI analysis responses tolerated instead of voiding the entire section.",
+      },
+      {
+        kind: "fixed",
+        text: "/analysis (no docId) redirects to / instead of 404.",
+      },
+      {
+        kind: "fixed",
+        text: "Stay on /processing when scanned PDF detected; navigate to /monitor only after OCR decision.",
+      },
+      {
+        kind: "fixed",
+        text: "?doc= query param passed to /processing and selectedDocumentIdRef synced on all document-select handlers.",
+      },
+      {
+        kind: "fixed",
+        text: "Navigate before clearRun to prevent guard effect redirecting to /.",
+      },
+      {
+        kind: "fixed",
+        text: "Validation errors in hybrid on-device fallback loop rethrown correctly.",
+      },
+      {
+        kind: "fixed",
+        text: "Live result shown after analysing the built-in sample — previously the screen stayed on Processing.",
+      },
+      {
+        kind: "fixed",
+        text: "First-time visitors kept on the deep link they opened instead of being redirected to /.",
+      },
+      {
+        kind: "fixed",
+        text: "Monitor with no run sends user back to Processing, not the Dashboard.",
+      },
+      {
+        kind: "fixed",
+        text: "OCR-decision routing, extraction-stall states, and analysis completeness warning.",
+      },
+      {
+        kind: "fixed",
+        text: "selectedDocument fallback to documents[0] deferred until workspace is ready; explicit not-found state for missing upload id.",
+      },
+    ],
+  },
+  {
     version: "0.5.2",
     label: "Execution report & OCR flow fixes",
     date: "2026-11-25",
     commit: "6fc4115",
-    status: "latest",
+    status: "stable",
     summary:
       "tenderAnalysis execution report extended with per-section timing fields and new tests. Scanned PDF OCR flow fixed: monitor now opens only after consent, not before the scanned-PDF check. ProcessingMonitor UX improved. ocrNormalize extended. New analysis route added. i18n strings updated for EN/PT/ES.",
     icon: Wrench,
