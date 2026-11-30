@@ -1384,6 +1384,17 @@
   font-size: 10px;
   line-height: 1.5;
 }
+.pm-external-ocr-steps {
+  margin: 8px 0 0;
+  padding-left: 16px;
+  color: #72511d;
+  font-size: 10px;
+  line-height: 1.5;
+  list-style: none;
+}
+.pm-external-ocr-steps li + li {
+  margin-top: 4px;
+}
 .pm-external-ocr-status {
   display: flex;
   align-items: center;
@@ -3121,6 +3132,9 @@
 .dark .pm-evidence-missing {
   background: var(--secondary);
   border-color: var(--pm-line);
+  color: var(--pm-text);
+}
+.dark .pm-external-ocr-steps {
   color: var(--pm-text);
 }
 

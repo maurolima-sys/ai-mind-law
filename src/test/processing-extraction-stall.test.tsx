@@ -172,6 +172,42 @@ describe("ProcessingScreen OCR panel visibility", () => {
   });
 });
 
+describe("ProcessingScreen OCR-first guidance", () => {
+  const scanned = () =>
+    baseProps({
+      document: uploadDoc({ source: "upload" }),
+      showExternalOcrPrompt: true,
+      ocrPageNumbers: [1, 2, 3],
+      externalOcrAvailability: "enabled",
+    });
+
+  it("replaces Confirm and continue with a pointer to text extraction while OCR is needed", () => {
+    renderScreen(scanned());
+    expect(screen.queryByRole("button", { name: /confirm and continue/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /extract the text first/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /extract text with llamaparse/i }),
+    ).toBeInTheDocument();
+  });
+
+  it("states that the LlamaParse and Firebase consents are separate steps", () => {
+    renderScreen({ ...scanned(), choice: "hybrid" });
+    expect(screen.getByText(/step 1 of 2/i)).toBeInTheDocument();
+    expect(screen.getByText(/step 2 of 2/i)).toBeInTheDocument();
+  });
+
+  it("explains why extraction is blocked in Hybrid without Firebase cloud consent", () => {
+    renderScreen({ ...scanned(), choice: "hybrid", cloudConsent: false, externalOcrConsent: true });
+    expect(screen.getByRole("button", { name: /extract text with llamaparse/i })).toBeDisabled();
+    expect(screen.getByText(/also tick the firebase ai logic cloud consent/i)).toBeInTheDocument();
+  });
+
+  it("keeps Confirm and continue when the PDF has selectable text", () => {
+    renderScreen({ showExternalOcrPrompt: false });
+    expect(screen.getByRole("button", { name: /confirm and continue/i })).toBeInTheDocument();
+  });
+});
+
 describe("pagesNeedingExternalOcr — utility-office-rfp.pdf regression", () => {
   // Simulates a PDF like utility-office-rfp.pdf: mostly rich text pages with a
   // few short table/header pages. Before the 30% threshold fix, a single short
