@@ -7,6 +7,10 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Docs — evaluator walkthrough matches v0.6.2
+
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: §5 now describes the panels as they are (source left, analysis right), the five analysis tabs, Checks & decision (deterministic term checks and the human bid decision) and Reading + Analysis, and says which of these were checked in production (build `43a87fb`) versus locally and in a Vercel Preview. §10 states that each row names its environment (local, Preview, production). §11 gives the current test count: 315 tests in 59 files, all passing, at main `5999afd`. §12 adds the version label (`v0.6.2`, checked in production) and the status of the evaluation rubric: excluded from builds without the dashboard flag since PR #48, but still readable in production while the flag remains set there.
+
 ### Security — the internal evaluation rubric is no longer shipped to every visitor
 
 - The `/evaluation` route returned 404 in production, but it statically imported the evaluation workspace, so the full rubric (`EVALUATION_CRITERIA`) and its storage key were compiled into the public entry bundle (`assets/index-*.js`) that every visitor downloads. A security scan flagged it as readable without signing in.
