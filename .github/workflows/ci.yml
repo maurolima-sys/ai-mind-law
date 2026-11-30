@@ -37,6 +37,7 @@ jobs:
           src/components/pocketmind/DocumentQaPanel.tsx
           src/components/pocketmind/EvidenceComparisonPanel.tsx
           src/components/pocketmind/GuidedTour.tsx
+          src/components/pocketmind/LocalDate.tsx
           src/components/pocketmind/LocalWorkspaceLibrary.tsx
           src/components/pocketmind/PocketMindApp.tsx
           src/components/pocketmind/SourceDocumentViewer.tsx
@@ -54,6 +55,7 @@ jobs:
           src/lib/services/tenderAnalysis.ts
           src/lib/services/tenderAnalysisSchema.ts
           src/lib/services/missingReconciliation.ts
+          src/test/local-date-hydration.test.tsx
           src/test/missing-reconciliation.test.ts
           src/test/missing-evidence-findings.test.ts
           src/lib/services/discoverDocuments.functions.ts
