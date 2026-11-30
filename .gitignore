@@ -68,6 +68,7 @@ pocketmind-compliance.csv
 
 # Agent skills and external tooling
 .agents/
+skills-lock.json
 
 # External AI tool configurations — local only
 .claude/
