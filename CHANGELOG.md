@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Improved — tour narration can use ElevenLabs, and only for the tour's own texts
+
+- The narration server function now tries ElevenLabs (`eleven_multilingual_v2`, a voice per language: en George, pt Brian, es Laura; override with `ELEVENLABS_VOICE_ID`), then Mistral Voxtral, then lets the browser speak with `speechSynthesis`. Audio is cached per server instance, so replaying the tour does not pay twice.
+- Security: the endpoint used to accept any text, which made it a free text-to-speech proxy on the project's keys. It now voices only the exact guided-tour step texts in en, pt or es, built from the i18n dictionaries (`src/lib/tourNarrationText.ts`); any other text gets no audio and no provider call. Provider keys stay server-only.
+- Status on 2026-11-30: both provider accounts were out of budget (ElevenLabs free tier 10 000/10 000 credits used, `quota_exceeded`; Mistral `402` no API budget), so production keeps the browser voice until credits are available; no redeploy is needed then. `ELEVENLABS_API_KEY` and `MISTRAL_API_KEY` already exist in Vercel Production and Preview.
+- Verification: new `src/test/tour-narration-tts.test.ts` (8) failed before the change: allowlist covers every step in every language and refuses anything else; ElevenLabs first with the key only in a header; Mistral fallback; no audio when nothing is configured or every provider fails; no provider call for non-tour text. A live call with the local key returned ElevenLabs `quota_exceeded` and the code fell back as designed.
+
 ### Docs — evaluator walkthrough matches v0.6.2
 
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: §5 now describes the panels as they are (source left, analysis right), the five analysis tabs, Checks & decision (deterministic term checks and the human bid decision) and Reading + Analysis, and says which of these were checked in production (build `4c30d02`, after PR #49) versus locally and in a Vercel Preview. §10 states that each row names its environment (local, Preview, production). §11 gives the current test count: 318 tests in 60 files, all passing, at main `4c30d02`. §12 adds the version label (`v0.6.2`, checked in production) and the status of the evaluation rubric: excluded from builds without the dashboard flag since PR #48, but still readable in production while the flag remains set there.
