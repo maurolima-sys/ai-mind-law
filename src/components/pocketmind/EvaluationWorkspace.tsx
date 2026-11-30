@@ -1,6 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
 import {
-  EVALUATION_CRITERIA,
   emptyEvaluation,
   emptyRecord,
   evaluationStorageKey,
@@ -36,12 +35,15 @@ function readStorage(key: string): { state: EvaluationState; raw: string | null;
 }
 
 export function EvaluationWorkspace({
+  criteria,
   userId,
   email,
   onSignOut,
   signOutError,
   signOutPending,
 }: {
+  /** Loaded from the server after sign-in; never bundled into browser code. */
+  criteria: readonly EvaluationCriterion[];
   userId: string;
   email?: string | undefined;
   onSignOut: () => void;
@@ -53,8 +55,8 @@ export function EvaluationWorkspace({
   const [message, setMessage] = useState("");
   const [resetPending, setResetPending] = useState(false);
   const importRef = useRef<HTMLInputElement>(null);
-  const summary = evaluationSummary(storage.state);
-  const critical = EVALUATION_CRITERIA.filter(
+  const summary = evaluationSummary(storage.state, criteria);
+  const critical = criteria.filter(
     (criterion) => criterion.critical && storage.state.records[criterion.id]?.status !== "verified",
   );
 
@@ -96,7 +98,7 @@ export function EvaluationWorkspace({
       if (localStorage.getItem(key) !== storage.raw) {
         throw new Error("Evaluation data changed in another tab. Reload this page before saving.");
       }
-      const state = updateEvaluation(storage.state, criterionId, values);
+      const state = updateEvaluation(storage.state, criteria, criterionId, values);
       const raw = JSON.stringify(state);
       localStorage.setItem(key, raw);
       setStorage({ state, raw, error: "" });
@@ -243,8 +245,9 @@ export function EvaluationWorkspace({
                     </p>
                   </div>
                   <div className="divide-y divide-[#e2e8f1] rounded-xl border border-[#e2e8f1] bg-white">
-                    {EVALUATION_CRITERIA.filter((criterion) => criterion.category === category).map(
-                      (criterion) => {
+                    {criteria
+                      .filter((criterion) => criterion.category === category)
+                      .map((criterion) => {
                         const record = storage.state.records[criterion.id] ?? emptyRecord();
                         return (
                           <CriterionEditor
@@ -254,8 +257,7 @@ export function EvaluationWorkspace({
                             onSave={save}
                           />
                         );
-                      },
-                    )}
+                      })}
                   </div>
                 </section>
               ))}
@@ -271,8 +273,8 @@ export function EvaluationWorkspace({
                         className="rounded-lg border border-[#e2e8f1] bg-white p-4 text-sm"
                       >
                         <strong>
-                          {EVALUATION_CRITERIA.find((item) => item.id === entry.criterionId)
-                            ?.title ?? entry.criterionId}
+                          {criteria.find((item) => item.id === entry.criterionId)?.title ??
+                            entry.criterionId}
                         </strong>
                         {" · "}
                         {labels[entry.previousStatus]} → {labels[entry.newStatus]}

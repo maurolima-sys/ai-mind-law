@@ -3,7 +3,6 @@ import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EvaluationWorkspace } from "@/components/pocketmind/EvaluationWorkspace";
 import {
-  EVALUATION_CRITERIA,
   emptyEvaluation,
   evaluationEnabled,
   evaluationStorageKey,
@@ -11,12 +10,15 @@ import {
   parseEvaluation,
   updateEvaluation,
 } from "@/lib/evaluation";
+import { EVALUATION_CRITERIA } from "@/lib/evaluationCriteria";
 
 const userId = "test-user";
 const storageKey = evaluationStorageKey(userId);
 
 function renderWorkspace() {
-  return render(<EvaluationWorkspace userId={userId} onSignOut={vi.fn()} />);
+  return render(
+    <EvaluationWorkspace criteria={EVALUATION_CRITERIA} userId={userId} onSignOut={vi.fn()} />,
+  );
 }
 
 function openCriterion(title: string) {
@@ -35,7 +37,9 @@ describe("evaluation workspace", () => {
     expect(screen.getByRole("heading", { name: "Backend" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Hackathon Readiness" })).toBeInTheDocument();
     expect(screen.getByText("0%")).toBeInTheDocument();
-    expect(evaluationSummary(emptyEvaluation()).total).toBe(EVALUATION_CRITERIA.length);
+    expect(evaluationSummary(emptyEvaluation(), EVALUATION_CRITERIA).total).toBe(
+      EVALUATION_CRITERIA.length,
+    );
   });
 
   it("requires evidence, persists verification and records status history", () => {
@@ -62,7 +66,10 @@ describe("evaluation workspace", () => {
     expect(form.getByLabelText(/Evidence description/)).toHaveValue(
       "Production test succeeded with structured output.",
     );
-    expect(evaluationSummary(parseEvaluation(localStorage.getItem(storageKey))).verified).toBe(1);
+    expect(
+      evaluationSummary(parseEvaluation(localStorage.getItem(storageKey)), EVALUATION_CRITERIA)
+        .verified,
+    ).toBe(1);
   });
 
   it("preserves invalid data until reset is confirmed", () => {
@@ -84,7 +91,7 @@ describe("evaluation workspace", () => {
       parseEvaluation(JSON.stringify({ version: 2, records: {}, history: [] })),
     ).toThrow();
     expect(() =>
-      updateEvaluation(emptyEvaluation(), "cloud", {
+      updateEvaluation(emptyEvaluation(), EVALUATION_CRITERIA, "cloud", {
         status: "verified",
         evidence: "  ",
         reference: "",

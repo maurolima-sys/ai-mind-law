@@ -108,3 +108,6 @@ mistral-openapi.yaml
 test-results/
 playwright-report/
 /.playwright/
+
+# Evaluation seeds/exports contain the internal rubric and verification notes — keep them local.
+docs/evaluation/

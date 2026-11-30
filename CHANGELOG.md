@@ -7,6 +7,13 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security — the evaluation rubric is served only to allowlisted accounts
+
+- Production keeps the evaluation dashboard on, and PR #48 only removed the rubric from builds where it is off, so the criteria were still readable in the public `EvaluationPage-*.js` chunk. Signing up is open (email or Google), so a Supabase session alone did not restrict who could open the page either.
+- The criteria moved to `src/lib/evaluationCriteria.ts`, which only the new `getEvaluationCriteria` server function uses (through `src/lib/evaluationAccess.ts`). The server checks the caller's access token with Supabase (`/auth/v1/user`) and returns the criteria only to a confirmed email in the server-only `EVALUATION_ALLOWED_EMAILS` variable. Other accounts see "This account does not have access"; with the variable empty, nobody gets the rubric. The workspace receives the criteria as a prop; the stored progress format is unchanged.
+- The evaluation seed exports (`docs/evaluation/*.json`) are removed from the tree and the folder is ignored. They, and earlier versions of the rubric, remain in Git history: the repository is public and published history is not rewritten.
+- Verification: new `src/test/evaluation-access.test.ts` (11: allowlist parsing, allowed, not listed, unconfirmed, invalid token, not configured, client files never import the criteria) failed before the change; a logout-test case checks the token is sent and a refused account sees no criteria. Production build **with** the dashboard flag on: rubric text in 0 public files, 1 server file.
+
 ### Docs — evaluator walkthrough matches v0.6.2
 
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: §5 now describes the panels as they are (source left, analysis right), the five analysis tabs, Checks & decision (deterministic term checks and the human bid decision) and Reading + Analysis, and says which of these were checked in production (build `4c30d02`, after PR #49) versus locally and in a Vercel Preview. §10 states that each row names its environment (local, Preview, production). §11 gives the current test count: 318 tests in 60 files, all passing, at main `4c30d02`. §12 adds the version label (`v0.6.2`, checked in production) and the status of the evaluation rubric: excluded from builds without the dashboard flag since PR #48, but still readable in production while the flag remains set there.
@@ -288,7 +295,8 @@ The application identifies itself as `v0.4.0`. Current `main` HEAD is `a7d27bb`;
 
 The upload and OCR flow has not been re-verified in production after these fixes.
 
- — Company Profile data model: `CompanyIdentity` (name, primaryCountry), `CompanyRegistration` (country), `BusinessActivities` (activityCodes with kind `registered | capability | interest` and label). `loadCompanyProfile()` / `saveCompanyProfile()` backed by `localStorage`.
+— Company Profile data model: `CompanyIdentity` (name, primaryCountry), `CompanyRegistration` (country), `BusinessActivities` (activityCodes with kind `registered | capability | interest` and label). `loadCompanyProfile()` / `saveCompanyProfile()` backed by `localStorage`.
+
 - `src/components/pocketmind/SmartDiscoveryPanel.tsx` — Smart Document Discovery panel: Firecrawl-powered tender search with country and jurisdiction filters. On mount, pre-fills country and jurisdiction from Company Profile and derives up to 10 activity codes (kind `registered` or `capability`) to enrich the search query. Shows a profile-missing notice when no profile is saved.
 - `src/lib/services/discoverDocuments.functions.ts` — server function for Firecrawl document discovery. Accepts optional `activityCodes` (system / code / description, max 10) and appends their descriptions to the search query. SSRF protection, PDF validation, and Firecrawl pipeline preserved. Only `{ system, code, description }` sent — no registration numbers, addresses, or partner data.
 - `discovery_profile_missing` i18n key added in EN, PT, and ES.

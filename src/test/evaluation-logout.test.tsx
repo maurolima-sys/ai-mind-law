@@ -14,11 +14,17 @@ const signOut = vi.fn();
 const getSession = vi.fn();
 const onAuthStateChange = vi.fn();
 
+const getEvaluationCriteria = vi.fn();
+vi.mock("@/lib/services/evaluation.functions", () => ({
+  getEvaluationCriteria: (...args: unknown[]) => getEvaluationCriteria(...args),
+}));
+
 vi.mock("@/lib/services/supabase", () => ({
   getSupabase: () => ({ auth: { signOut, getSession, onAuthStateChange } }),
 }));
 
 import { Route } from "@/routes/evaluation";
+import { EVALUATION_CRITERIA } from "@/lib/evaluationCriteria";
 
 function renderRoute() {
   const root = createRootRoute({ component: Outlet });
@@ -45,8 +51,11 @@ function renderRoute() {
 
 beforeEach(() => {
   localStorage.clear();
-  getSession.mockResolvedValue({ data: { session: { user: { id: "test-user" } } } });
+  getSession.mockResolvedValue({
+    data: { session: { access_token: "test-access-token", user: { id: "test-user" } } },
+  });
   onAuthStateChange.mockReturnValue({ data: { subscription: { unsubscribe: vi.fn() } } });
+  getEvaluationCriteria.mockResolvedValue({ ok: true, criteria: EVALUATION_CRITERIA });
 });
 
 afterEach(() => {
@@ -60,6 +69,19 @@ describe("evaluation logout", () => {
     renderRoute();
     expect(await screen.findByRole("heading", { name: "Login page" })).toBeInTheDocument();
     expect(screen.queryByText("Evaluation sections")).not.toBeInTheDocument();
+  });
+
+  it("asks the server for the rubric with the session token and shows no criteria to a refused account", async () => {
+    getEvaluationCriteria.mockResolvedValue({ ok: false, reason: "forbidden" });
+    renderRoute();
+    expect(
+      await screen.findByText("This account does not have access to the evaluation workspace."),
+    ).toBeInTheDocument();
+    expect(getEvaluationCriteria).toHaveBeenCalledWith({
+      data: { accessToken: "test-access-token" },
+    });
+    expect(screen.queryByText("Evaluation sections")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Sign out" })).toBeEnabled();
   });
 
   it("waits for sign out, then replaces the evaluation URL with home", async () => {
