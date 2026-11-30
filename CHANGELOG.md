@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — horizontal page scroll in narrower windows
+
+- Between about 760 and 1000 px of window width, with the sidebar open, Processing and Compliance scrolled sideways. Causes: grids without `minmax(0, 1fr)` grew to their content's minimum width (processing, analysis, compliance and risk screens); the three processing cards used `repeat(3, 1fr)`; the confirmation bar, the flow footer and the compliance toolbar could not wrap; and the 860 px rule hiding the workspace label lost to a later rule of equal specificity, so the top bar pushed the workspace menu out of view. The cards now wrap by available width, those bars wrap only when needed, and below 860 px the top bar hides the workspace label and the Firebase status text (the status dot and the button's accessible name remain). Wide desktop layouts are unchanged.
+- Tests: `e2e/narrow-layout.spec.ts` (no horizontal scroll and a reachable workspace menu on `/`, `/processing` and `/compliance` at 760, 900 and 1000 px). README and the evaluator walkthrough now describe the gap as fixed for those widths.
+
 ### Docs — evaluator walkthrough: LlamaParse OCR verified locally
 
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: section 10 now records the 2026-11-30 end-to-end OCR test of a 3-page scanned PDF (local development server, not production: consent gate, OCR of 3/3 pages, Hybrid cloud-fallback analysis with 66 and then 79 findings, the two interface fixes in PRs #37 and #38, OCR failure not tested). Adds a "Scanned PDFs (optional OCR)" walkthrough, states in the privacy section that the LlamaParse consent is separate from the Firebase cloud consent, and updates the local test count to 288 tests in 54 files at `063f425`.
