@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — missing items that the pages answer are now shown with their evidence
+
+- A scanned RFP listed the delivery address, the scored evaluation criteria, the clarification contact and the bond requirement as missing although each was on its pages. The merge now checks four topics (address, evaluation criteria with point values, contact e-mail, bonds) against the extracted page text. A matching missing item is kept, not removed, and is shown with the page and excerpt that appear to answer it, so a reviewer can confirm or dismiss it. Items asking for a detail the text cannot prove (bond amount, contact name, website) are never flagged (`src/lib/services/missingReconciliation.ts`, optional `Analysis.missingEvidence`).
+- Tests: `src/test/missing-reconciliation.test.ts`, `src/test/missing-evidence-findings.test.ts`. Commit `f22c840`, PR #39.
+
 ### Fixed — "Confirm and continue" looked stuck on scanned PDFs
 
 - On a fully scanned PDF the app correctly returned to Processing with the LlamaParse OCR panel as the next step, but the panel rendered far below the fold with no scroll or focus change, so the click appeared to do nothing. The panel is now scrolled into view and focused when it appears.
