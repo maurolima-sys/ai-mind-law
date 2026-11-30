@@ -72,6 +72,9 @@ jobs:
           src/routes/evaluation.tsx
           src/components/pocketmind/EvaluationPage.tsx
           src/test/evaluation-bundle.test.ts
+          src/lib/evaluationAccess.ts
+          src/lib/services/evaluation.functions.ts
+          src/test/evaluation-access.test.ts
           src/lib/sessionProcessing.ts
           src/test/cloud-consent-round-trip.test.tsx
           src/components/pocketmind/SmartDiscoveryPanel.tsx
