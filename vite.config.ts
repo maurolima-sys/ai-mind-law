@@ -11,6 +11,7 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { execSync } from "child_process";
 import { readFileSync } from "fs";
 import { loadEnv } from "vite";
+import { evaluationEnabled } from "./src/lib/evaluationFlag";
 
 // Single source for the build label: bump package.json with each in-app changelog release.
 const packageVersion = (
@@ -28,6 +29,14 @@ const commitHash = (() => {
     return vercelSha ? vercelSha.slice(0, 7) : "unknown";
   }
 })();
+
+// Evaluation dashboard: bundled only when enabled (same rule as the route guard),
+// so production builds without the flag never ship the internal rubric.
+const evaluationBundled = evaluationEnabled(
+  process.env["VITE_ENABLE_EVALUATION_DASHBOARD"] ??
+    loadEnv("development", process.cwd(), "")["VITE_ENABLE_EVALUATION_DASHBOARD"],
+  process.env["NODE_ENV"] !== "production",
+);
 
 // App Check debug token: injected only in dev builds, never in production.
 // loadEnv with prefix="" reads all variables from .env.local, including VITE_*.
@@ -53,6 +62,7 @@ export default defineConfig({
       __APP_VERSION__: JSON.stringify(packageVersion),
       __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
       __COMMIT_HASH__: JSON.stringify(commitHash),
+      __EVALUATION_BUNDLED__: JSON.stringify(evaluationBundled),
       // undefined → the define is omitted entirely in production builds
       ...(appCheckDebugToken !== undefined
         ? { __APPCHECK_DEBUG_TOKEN__: JSON.stringify(appCheckDebugToken) }

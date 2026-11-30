@@ -14,6 +14,18 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 - Term-check excerpts are cut at word boundaries ("…ctor licence" became "…contractor licence").
 - Verification: three new tests failed before the change and pass after (`term-checks.test.ts` word boundaries, `analysis-checks-panel.test.tsx` decision order, a `processing-provenance` case for the labelled button). Full suite 312/312, tsc, lint. Checked in the browser at 1440x900 (button opens the split on the first screen; decision above the term list; excerpts start on a word) and 375x812 (no horizontal scroll).
 
+### Security — the internal evaluation rubric is no longer shipped to every visitor
+
+- The `/evaluation` route returned 404 in production, but it statically imported the evaluation workspace, so the full rubric (`EVALUATION_CRITERIA`) and its storage key were compiled into the public entry bundle (`assets/index-*.js`) that every visitor downloads. A security scan flagged it as readable without signing in.
+- The flag check now also runs at build time (`__EVALUATION_BUNDLED__` in `vite.config.ts`, same rule as the route guard, moved to `src/lib/evaluationFlag.ts`). The route loads `EvaluationPage` through a dynamic import behind that constant, so production builds without `VITE_ENABLE_EVALUATION_DASHBOARD=true` contain no evaluation code at all.
+- Verification: new `src/test/evaluation-bundle.test.ts` (3) failed before the fix. Production build without the flag: rubric text found in 0 output files; control build with the flag on: found in 2 (1 public), so the check does detect it. Existing evaluation route and logout tests (14) still pass.
+
+### Fixed — React hydration error #418 on page load
+
+- Production logged `Minified React error #418` (text mismatch) on `/analysis/demo-tender`. Root cause: the analysis summary printed the sample's date with `toLocaleDateString()` and no locale, so the Vercel server sent `11/10/2026` (en-US) while a browser in en-GB rendered `10/11/2026`, and React discarded the server HTML. The dashboard's "today" label had the same flaw across time zones and around midnight, as did the saved-result and bid-decision timestamps.
+- New `src/components/pocketmind/LocalDate.tsx` (`LocalDate`, `useLocalDateFormatter`, `useHydrated`): during server rendering and hydration a stored date shows as its UTC ISO form (`2026-11-10`) and "today" stays empty; right after hydration both switch to the viewer's locale and time zone. Used by the dashboard date, the analysis summary date, the saved-result notice and the bid decision timestamp.
+- Tests: `src/test/local-date-hydration.test.tsx` renders on the server under one locale (or day) and hydrates under another; all three cases failed with React's hydration mismatch before the fix. Commit `4558dd4`.
+
 ### Fixed — the published build and the sample now agree with themselves
 
 - The build label said `v0.4.0` while the in-app changelog announced 0.6.2: the version was a literal in `vite.config.ts`. `package.json` now carries `"version": "0.6.2"` and the build reads it from there.

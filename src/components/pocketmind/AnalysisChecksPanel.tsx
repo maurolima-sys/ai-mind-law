@@ -1,6 +1,7 @@
 import { ArrowUpRight, Save, Trash2 } from "lucide-react";
 import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 
+import { useLocalDateFormatter } from "@/components/pocketmind/LocalDate";
 import { useT } from "@/lib/i18n";
 import { createBidDecision } from "@/lib/services/bidDecision";
 import { scanDocumentTerms } from "@/lib/services/termChecks";
@@ -122,6 +123,7 @@ function BidDecisionForm({
   onClear: () => Promise<void>;
 }) {
   const t = useT();
+  const formatDate = useLocalDateFormatter();
   const id = useId();
   const rationaleRef = useRef<HTMLTextAreaElement>(null);
   const [status, setStatus] = useState<BidDecisionStatus | "undecided">(
@@ -189,7 +191,9 @@ function BidDecisionForm({
       </div>
       {decision && (
         <p className="pm-bid-decision-updated">
-          {t("bid_decision_updated", { date: new Date(decision.updatedAt).toLocaleString() })}
+          {t("bid_decision_updated", {
+            date: formatDate(decision.updatedAt, { kind: "datetime" }),
+          })}
         </p>
       )}
       <form className="pm-bid-decision-form" onSubmit={(event) => void handleSubmit(event)}>
