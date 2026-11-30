@@ -579,8 +579,19 @@ export const pt: Translations = {
     "Consinto o envio deste PDF ao LlamaParse para aplicar OCR às páginas assinaladas.",
   ocr_consent_detail:
     "Este consentimento é separado do consentimento de nuvem do Firebase. O PDF é enviado para o LlamaParse mesmo quando a inferência no dispositivo está selecionada.",
-  ocr_extract_btn: "Extrair com LlamaParse",
+  ocr_extract_btn: "Extrair texto com LlamaParse",
   ocr_extracting: "A extrair e a analisar...",
+  ocr_needs_cloud_consent:
+    "Para continuar no modo Híbrido ou Nuvem, marque também o consentimento de nuvem do Firebase AI Logic acima, ou escolha Processamento local.",
+  ocr_step2_cloud:
+    "Passo 2 de 2: a análise começa automaticamente depois da extração. Os modos Híbrido e Nuvem precisam também do consentimento de nuvem do Firebase AI Logic, acima, que é separado.",
+  ocr_step2_local:
+    "Passo 2 de 2: a análise começa automaticamente depois da extração e é feita neste dispositivo.",
+  ocr_step1:
+    "Passo 1 de 2: extrair o texto. Marque abaixo o consentimento do LlamaParse e extraia o texto das páginas assinaladas.",
+  ocr_go_to_extraction_sub:
+    "Este PDF tem páginas digitalizadas. A extração do texto vem antes da análise.",
+  ocr_go_to_extraction: "Extrair o texto primeiro ↓",
 
   error_dismiss: "Dispensar erro",
   firebase_app_check_token_error:

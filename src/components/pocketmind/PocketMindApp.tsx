@@ -4946,41 +4946,63 @@ export function ProcessingScreen({
         </div>
 
         <div className="pm-confirm-cta-col">
-          <button
-            ref={confirmButtonRef}
-            type="button"
-            className="pm-confirm-cta-btn pm-next-action"
-            data-guide="confirm-processing"
-            onClick={() => {
-              if ((choice === "cloud" || choice === "hybrid") && !cloudConsent) {
-                toast.warning(t("proc_consent_required"));
-                cloudConsentRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-                requestAnimationFrame(() => cloudConsentRef.current?.focus());
-                return;
-              }
-              if (choice === "demo") {
-                onOpenDemo();
-              } else if (file || hasQuestionText) {
-                onRunAnalysis();
-              } else {
-                inputRef.current?.click();
-              }
-            }}
-            disabled={isAnalyzing || (choice !== "demo" && !file && !hasQuestionText)}
-          >
-            {isAnalyzing ? (
-              <>
-                <LoaderCircle size={16} className="pm-spin" /> {t("btn_processing")}
-              </>
-            ) : (
-              <>{t("processing_confirm_btn")}</>
-            )}
-          </button>
-          <span className="pm-confirm-subtext">
-            {choice !== "demo" && !file && !hasQuestionText
-              ? t("processing_confirm_needs_file")
-              : t("processing_confirm_sub")}
-          </span>
+          {ocrPanelVisible ? (
+            <>
+              <button
+                type="button"
+                className="pm-button pm-button--outline"
+                data-guide="confirm-processing"
+                onClick={() => {
+                  ocrPanelRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+                  ocrPanelRef.current?.focus({ preventScroll: true });
+                }}
+              >
+                {t("ocr_go_to_extraction")}
+              </button>
+              <span className="pm-confirm-subtext">{t("ocr_go_to_extraction_sub")}</span>
+            </>
+          ) : (
+            <>
+              <button
+                ref={confirmButtonRef}
+                type="button"
+                className="pm-confirm-cta-btn pm-next-action"
+                data-guide="confirm-processing"
+                onClick={() => {
+                  if ((choice === "cloud" || choice === "hybrid") && !cloudConsent) {
+                    toast.warning(t("proc_consent_required"));
+                    cloudConsentRef.current?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    });
+                    requestAnimationFrame(() => cloudConsentRef.current?.focus());
+                    return;
+                  }
+                  if (choice === "demo") {
+                    onOpenDemo();
+                  } else if (file || hasQuestionText) {
+                    onRunAnalysis();
+                  } else {
+                    inputRef.current?.click();
+                  }
+                }}
+                disabled={isAnalyzing || (choice !== "demo" && !file && !hasQuestionText)}
+              >
+                {isAnalyzing ? (
+                  <>
+                    <LoaderCircle size={16} className="pm-spin" /> {t("btn_processing")}
+                  </>
+                ) : (
+                  <>{t("processing_confirm_btn")}</>
+                )}
+              </button>
+              <span className="pm-confirm-subtext">
+                {choice !== "demo" && !file && !hasQuestionText
+                  ? t("processing_confirm_needs_file")
+                  : t("processing_confirm_sub")}
+              </span>
+            </>
+          )}
         </div>
       </div>
 
@@ -4998,6 +5020,10 @@ export function ProcessingScreen({
               <strong>{t("ocr_sparse_title", { count: ocrPageNumbers.length })}</strong>
               <p>{t("ocr_sparse_desc")}</p>
               <p>{t("ocr_sparse_pages", { pages: ocrPageNumbers.join(", ") })}</p>
+              <ol className="pm-external-ocr-steps">
+                <li>{t("ocr_step1")}</li>
+                <li>{choice === "local" ? t("ocr_step2_local") : t("ocr_step2_cloud")}</li>
+              </ol>
             </div>
           </div>
           {hasExtractedText && (
@@ -5078,6 +5104,11 @@ export function ProcessingScreen({
                   </>
                 )}
               </button>
+              {(choice === "cloud" || choice === "hybrid") && !cloudConsent && (
+                <p className="pm-confirm-subtext" role="status">
+                  {t("ocr_needs_cloud_consent")}
+                </p>
+              )}
             </>
           )}
         </section>

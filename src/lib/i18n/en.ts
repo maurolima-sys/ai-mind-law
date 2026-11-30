@@ -593,8 +593,19 @@
   ocr_consent_title: "I consent to sending this PDF to LlamaParse for OCR of the flagged pages.",
   ocr_consent_detail:
     "This consent is separate from Firebase cloud consent. The PDF is sent to LlamaParse even when on-device inference is selected.",
-  ocr_extract_btn: "Extract with LlamaParse",
+  ocr_extract_btn: "Extract text with LlamaParse",
   ocr_extracting: "Extracting and analyzing...",
+  ocr_needs_cloud_consent:
+    "To continue in Hybrid or Cloud mode, also tick the Firebase AI Logic cloud consent above, or choose Local processing.",
+  ocr_step2_cloud:
+    "Step 2 of 2: the analysis starts automatically after extraction. Hybrid and Cloud modes also need the separate Firebase AI Logic cloud consent above.",
+  ocr_step2_local:
+    "Step 2 of 2: the analysis starts automatically after extraction and runs on this device.",
+  ocr_step1:
+    "Step 1 of 2: extract the text. Tick the LlamaParse consent below, then extract the text of the flagged pages.",
+  ocr_go_to_extraction_sub:
+    "This PDF has scanned pages. Text extraction comes before the analysis.",
+  ocr_go_to_extraction: "Extract the text first ↓",
 
   // ── Processing — error / progress ─────────────────────────────────────────────
   error_dismiss: "Dismiss error",

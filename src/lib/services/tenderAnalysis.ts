@@ -32,6 +32,7 @@ import {
   type GeminiModelName,
 } from "@/lib/services/firebaseAi";
 import { scoreConfidence } from "@/lib/services/evidence";
+import { reconcileMissing } from "@/lib/services/missingReconciliation";
 import type { InferenceSource } from "@/lib/services/inferenceSource";
 import type { PreferenceLocale } from "@/lib/preferences";
 
@@ -488,7 +489,7 @@ function mergeFindings(
     deadlines,
     specifications,
     risks,
-    missing: [...new Set(records.flatMap((record) => record.missing))],
+    missing: reconcileMissing([...new Set(records.flatMap((record) => record.missing))], deadlines),
     inconsistencies: [...new Set(records.flatMap((record) => record.inconsistencies))],
     generatedAt: new Date().toISOString(),
     executionReport,

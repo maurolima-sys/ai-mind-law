@@ -12,6 +12,16 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 - On a fully scanned PDF the app correctly returned to Processing with the LlamaParse OCR panel as the next step, but the panel rendered far below the fold with no scroll or focus change, so the click appeared to do nothing. The panel is now scrolled into view and focused when it appears.
 - Tests: `src/test/processing-extraction-stall.test.tsx`. Commit `6d4164a`, PR #37.
 
+### Improved — one next action on Processing when a PDF needs OCR
+
+- While a scanned PDF still needs text extraction, "Confirm and continue" is replaced by "Extract the text first ↓", which moves to the OCR panel, so the screen no longer shows two competing primary actions. The panel now numbers the two steps (extract with LlamaParse, then the analysis in the chosen mode) and states that the Firebase AI Logic cloud consent is separate. In Hybrid or Cloud mode without that consent, a line under the disabled "Extract text with LlamaParse" button says what is missing. English, Portuguese and Spanish copy.
+- Tests: `src/test/processing-extraction-stall.test.tsx`. Commit `97e689f`, PR #38.
+
+### Fixed — a submission deadline found in one section was still listed as missing
+
+- Each section is analysed on its own and the merge only concatenated the "missing" lists, so a submission deadline found with page evidence in one section could still appear under "Missing" because another section did not contain it. The merge now drops that one contradiction, only when a found submission deadline has a date and verified page evidence; every other missing item is kept as reported (`src/lib/services/missingReconciliation.ts`).
+- Tests: `src/test/missing-reconciliation.test.ts`. Commit `78f6cfe`, PR #38.
+
 ### Fixed — dark theme contrast and access
 
 - Replaced fixed white UI surfaces and fixed dark text with the existing theme tokens, added dark semantic surfaces for status panels, and made the guided-analysis card adapt to dark mode. Added a persistent light/dark control in the top bar so either appearance can be selected from any screen.
