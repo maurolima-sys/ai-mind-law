@@ -41,7 +41,7 @@ test.describe("Cloud AI analysis of the fictional sample", () => {
     expect(calls).toHaveLength(0);
   });
 
-  test("falls back to Gemini 4 Hydrogen, completes, and the header link opens the analysis", async ({
+  test("falls back to Gemini 4 Hydrogen, completes, and the results button opens the analysis", async ({
     page,
   }) => {
     const { calls } = await installFirebaseDoubles(page, {
@@ -60,7 +60,11 @@ test.describe("Cloud AI analysis of the fictional sample", () => {
       "gemini-4-hydrogen:200",
     ]);
 
-    await page.locator(".pm-run-back").click();
+    // A completed run has exactly one results action, beside the status at the top.
+    const results = page.getByRole("button", { name: "View analysis results" });
+    await expect(results).toHaveCount(1);
+    await expect(page.locator(".pm-run-back")).toHaveCount(0);
+    await results.click();
     await expect(page).toHaveURL(/\/analysis\//);
     await expect(
       page
