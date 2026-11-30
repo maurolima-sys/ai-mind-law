@@ -9,7 +9,15 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { execSync } from "child_process";
+import { readFileSync } from "fs";
 import { loadEnv } from "vite";
+
+// Single source for the build label: bump package.json with each in-app changelog release.
+const packageVersion = (
+  JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as {
+    version: string;
+  }
+).version;
 
 const commitHash = (() => {
   try {
@@ -42,7 +50,7 @@ export default defineConfig({
       exclude: ["pdfjs-dist", "@tanstack/router-core", "seroval"],
     },
     define: {
-      __APP_VERSION__: JSON.stringify("0.4.0"),
+      __APP_VERSION__: JSON.stringify(packageVersion),
       __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
       __COMMIT_HASH__: JSON.stringify(commitHash),
       // undefined → the define is omitted entirely in production builds
