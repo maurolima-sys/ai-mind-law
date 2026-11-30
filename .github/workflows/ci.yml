@@ -71,6 +71,8 @@ jobs:
           src/lib/evaluationAccess.ts
           src/lib/services/evaluation.functions.ts
           src/test/evaluation-access.test.ts
+          src/lib/sessionProcessing.ts
+          src/test/cloud-consent-round-trip.test.tsx
           src/components/pocketmind/SmartDiscoveryPanel.tsx
           src/test/document-processing.test.ts
           src/test/document-qa-panel.test.tsx

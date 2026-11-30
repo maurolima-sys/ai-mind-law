@@ -184,6 +184,11 @@ import { LocalDate, useLocalDateFormatter } from "@/components/pocketmind/LocalD
 import { Link, useNavigate, useLocation } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
+  forgetSessionProcessing,
+  recallSessionProcessing,
+  rememberSessionProcessing,
+} from "@/lib/sessionProcessing";
+import {
   CATEGORIES,
   type Analysis,
   type BidDecision,
@@ -481,8 +486,14 @@ export function PocketMindApp({
   const [isAddingEvidence, setIsAddingEvidence] = useState(false);
   const [evidenceComparisonProgress, setEvidenceComparisonProgress] = useState("");
   const [evidenceComparisonError, setEvidenceComparisonError] = useState("");
-  const [processingChoice, setProcessingChoice] = useState<ProcessingChoice>(configuredDefaultMode);
-  const [cloudConsent, setCloudConsent] = useState(false);
+  // Each route mounts its own PocketMindApp. Restore the mode and cloud consent
+  // given for this same document earlier in this page session (memory only,
+  // never storage), so Processing -> Analysis does not silently drop consent.
+  const [recalledProcessing] = useState(() => recallSessionProcessing(initialDocumentId));
+  const [processingChoice, setProcessingChoice] = useState<ProcessingChoice>(
+    recalledProcessing?.choice ?? configuredDefaultMode,
+  );
+  const [cloudConsent, setCloudConsent] = useState(recalledProcessing?.cloudConsent ?? false);
   const [externalOcrConsentDocumentId, setExternalOcrConsentDocumentId] = useState<string | null>(
     null,
   );
@@ -564,13 +575,33 @@ export function PocketMindApp({
     try {
       const stored = loadPreferences(configuredDefaultMode);
       setPreferences(stored);
-      setProcessingChoice(stored.defaultProcessingMode);
+      setProcessingChoice(recalledProcessing?.choice ?? stored.defaultProcessingMode);
     } catch (error) {
       const detail =
         error instanceof Error ? error.message : "Browser preferences could not be loaded.";
       setPreferencesError(`Preferences could not be loaded. ${detail}`);
     }
+    // recalledProcessing is fixed for the life of this mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configuredDefaultMode]);
+
+  // Remember consent only while it is given; every revocation (document or
+  // mode switch, unticking, new preferences) goes through revokeCloudConsent.
+  // A route that mounts without consent therefore never erases another
+  // document's record.
+  useEffect(() => {
+    if (!cloudConsent) return;
+    rememberSessionProcessing({
+      documentId: selectedDocumentId,
+      choice: processingChoice,
+      cloudConsent: true,
+    });
+  }, [cloudConsent, processingChoice, selectedDocumentId]);
+
+  function revokeCloudConsent() {
+    setCloudConsent(false);
+    forgetSessionProcessing();
+  }
 
   useEffect(() => {
     const root = document.documentElement;
@@ -963,7 +994,7 @@ export function PocketMindApp({
     setActivePage(1);
     setActiveExcerpt(null);
     setProcessingChoice(preferences.defaultProcessingMode);
-    setCloudConsent(false);
+    revokeCloudConsent();
     setExternalOcrConsentDocumentId(null);
     setScannedDocumentId(null);
     setExternalOcrAvailability("checking");
@@ -998,7 +1029,7 @@ export function PocketMindApp({
       // result provenance and choose to run a fresh analysis if they want.
       setSelectedDocumentId(existing.id);
       selectedDocumentIdRef.current = existing.id;
-      setCloudConsent(false);
+      revokeCloudConsent();
       setEvidenceCloudConsent(false);
       setSelectedRequirementId(null);
       setActiveExcerpt(null);
@@ -1060,7 +1091,7 @@ export function PocketMindApp({
     setActivePage(1);
     setActiveExcerpt(null);
     setProcessingChoice(preferences.defaultProcessingMode);
-    setCloudConsent(false);
+    revokeCloudConsent();
     setExternalOcrConsentDocumentId(null);
     setScannedDocumentId(null);
     setExternalOcrAvailability("checking");
@@ -1196,7 +1227,7 @@ export function PocketMindApp({
 
   function openDemo() {
     setSelectedDocumentId(DEMO_DOC_ID);
-    setCloudConsent(false);
+    revokeCloudConsent();
     setEvidenceCloudConsent(false);
     setErrorMessage("");
     setScreen("analysis");
@@ -1520,7 +1551,7 @@ export function PocketMindApp({
     setPreferencesError("");
     setLocale(next.locale);
     setProcessingChoice(next.defaultProcessingMode);
-    setCloudConsent(false);
+    revokeCloudConsent();
     setEvidenceCloudConsent(false);
   }
 
@@ -2318,7 +2349,7 @@ export function PocketMindApp({
                             setSearch("");
                             setSelectedDocumentId(document.id);
                             selectedDocumentIdRef.current = document.id;
-                            setCloudConsent(false);
+                            revokeCloudConsent();
                             setEvidenceCloudConsent(false);
                             setSelectedEvidenceId("");
                             setSelectedRequirementId(null);
@@ -2478,7 +2509,7 @@ export function PocketMindApp({
               onSelectDocument={(id) => {
                 setSelectedDocumentId(id);
                 selectedDocumentIdRef.current = id;
-                setCloudConsent(false);
+                revokeCloudConsent();
                 setEvidenceCloudConsent(false);
                 setSelectedEvidenceId("");
                 setSelectedRequirementId(null);
@@ -2506,7 +2537,7 @@ export function PocketMindApp({
                 if (!target) return;
                 setSelectedDocumentId(id);
                 selectedDocumentIdRef.current = id;
-                setCloudConsent(false);
+                revokeCloudConsent();
                 setEvidenceCloudConsent(false);
                 setSelectedEvidenceId("");
                 setSelectedRequirementId(null);
@@ -2536,7 +2567,7 @@ export function PocketMindApp({
                 if (!target) return;
                 setSelectedDocumentId(id);
                 selectedDocumentIdRef.current = id;
-                setCloudConsent(false);
+                revokeCloudConsent();
                 setEvidenceCloudConsent(false);
                 setSelectedEvidenceId("");
                 setSelectedRequirementId(null);
@@ -2635,7 +2666,7 @@ export function PocketMindApp({
               onOpenSource={(documentId, sourceIndex, excerpt) => {
                 setSelectedDocumentId(documentId);
                 selectedDocumentIdRef.current = documentId;
-                setCloudConsent(false);
+                revokeCloudConsent();
                 setEvidenceCloudConsent(false);
                 setSelectedEvidenceId("");
                 setSelectedRequirementId(null);
@@ -2705,13 +2736,14 @@ export function PocketMindApp({
               onDrop={handleDrop}
               onSelectChoice={(choice) => {
                 setProcessingChoice(choice);
-                if (choice === "demo" || choice === "local") setCloudConsent(false);
+                if (choice === "demo" || choice === "local") revokeCloudConsent();
                 setEvidenceCloudConsent(false);
                 if (choice === "demo") setExternalOcrConsentDocumentId(null);
                 setErrorMessage("");
               }}
               onCloudConsentChange={(checked) => {
-                setCloudConsent(checked);
+                if (checked) setCloudConsent(true);
+                else revokeCloudConsent();
                 setErrorMessage("");
               }}
               onExternalOcrConsentChange={(checked) => {
