@@ -87,6 +87,15 @@ describe("processing provenance", () => {
     expect(window.history.scrollRestoration).toBe("manual");
   });
 
+  it("states once, not twice, that the prepared sample analysis is illustrative", async () => {
+    renderApp();
+    const navigation = await screen.findByRole("navigation", { name: "Main navigation" });
+    fireEvent.click(within(navigation).getByRole("button", { name: "Analysis" }));
+
+    expect(screen.getAllByText(/Illustrative analysis, not extracted/)).toHaveLength(1);
+    expect(screen.queryByText(/This prepared analysis is simulated/)).toBeNull();
+  });
+
   it("offers reading with analysis for the text-only demo and explains the missing original PDF", async () => {
     renderApp();
     const navigation = await screen.findByRole("navigation", { name: "Main navigation" });

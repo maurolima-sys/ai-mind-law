@@ -3609,12 +3609,11 @@ function AnalysisScreen({
         </button>
       </div>
 
-      {document.source === "demo" && (
+      {/* A prepared (mode "demo") analysis is already labelled by the workspace demo banner. */}
+      {document.source === "demo" && analysis.mode !== "demo" && (
         <div className="pm-inline-warning">
           <Sparkles size={16} />
-          <span>
-            {analysis.mode === "demo" ? t("warning_demo_prepared") : t("warning_demo_ai")}
-          </span>
+          <span>{t("warning_demo_ai")}</span>
         </div>
       )}
 
