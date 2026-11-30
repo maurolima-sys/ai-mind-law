@@ -84,7 +84,10 @@ describe("processing monitor", () => {
       result.missing.length +
       result.inconsistencies.length;
     expect(within(region).getByText(`${total} findings returned`)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "View analysis results" }));
+    // A single results action, at the top beside the status.
+    const buttons = screen.getAllByRole("button", { name: "View analysis results" });
+    expect(buttons).toHaveLength(1);
+    fireEvent.click(buttons[0]!);
     expect(open).toHaveBeenCalledOnce();
   });
 

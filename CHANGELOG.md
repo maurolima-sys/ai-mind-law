@@ -7,6 +7,11 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Improved — one completion cue on the Processing monitor
+
+- When an analysis finishes (status "completed" is set only after evidence verification and saving), the monitor plays one short, quiet two-note chime generated in the browser, and shows a primary **View analysis results** button beside the status at the top, visible without scrolling; it opens the analysis of that run. It is now the only results button on the monitor: the duplicate in the page header and the one in the results card are removed (the header still links back to Processing while a run is running, waiting, failed or cancelled). The previous beep after every validated section is removed. No chime when the monitor opens on a finished run, on a failure, on re-render, or when audio is unavailable or blocked. The existing Settings switch now reads "Completion sound" (same stored preference). English, Portuguese and Spanish copy.
+- Tests: `src/test/monitor-completion-cue.test.tsx`; `src/test/processing-monitor.test.tsx` and `src/test/monitor-back-link.test.tsx` now expect a single results button. The evaluator walkthrough describes the new completion state.
+
 ### Docs — evaluator walkthrough: LlamaParse OCR verified locally
 
 - `docs/guides/EVALUATOR_WALKTHROUGH.md`: section 10 now records the 2026-11-30 end-to-end OCR test of a 3-page scanned PDF (local development server, not production: consent gate, OCR of 3/3 pages, Hybrid cloud-fallback analysis with 66 and then 79 findings, the two interface fixes in PRs #37 and #38, OCR failure not tested). Adds a "Scanned PDFs (optional OCR)" walkthrough, states in the privacy section that the LlamaParse consent is separate from the Firebase cloud consent, and updates the local test count to 288 tests in 54 files at `063f425`.

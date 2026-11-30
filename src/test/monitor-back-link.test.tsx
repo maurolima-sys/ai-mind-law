@@ -24,11 +24,10 @@ function show(status: "running" | "waiting" | "failed" | "completed" | "cancelle
 }
 
 describe("monitor header back link", () => {
-  it("opens the finished analysis when the run completed", () => {
-    const open = show("completed");
+  it("leaves the header empty after a completed run, so the monitor has one results action", () => {
+    show("completed");
     expect(screen.queryByText("processing-link")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /View analysis results/i }));
-    expect(open).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: /View analysis results/i })).toBeNull();
   });
 
   it.each(["running", "failed", "cancelled"] as const)(
