@@ -53,6 +53,8 @@ jobs:
           src/lib/services/localWorkspace.ts
           src/lib/services/tenderAnalysis.ts
           src/lib/services/tenderAnalysisSchema.ts
+          src/lib/services/missingReconciliation.ts
+          src/test/missing-reconciliation.test.ts
           src/lib/services/discoverDocuments.functions.ts
           src/lib/types.ts
           src/components/pocketmind/SmartDiscoveryPanel.tsx
