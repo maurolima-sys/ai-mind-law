@@ -7,6 +7,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed — React hydration error #418 on page load
+
+- Production logged `Minified React error #418` (text mismatch) on `/analysis/demo-tender`. Root cause: the analysis summary printed the sample's date with `toLocaleDateString()` and no locale, so the Vercel server sent `11/10/2026` (en-US) while a browser in en-GB rendered `10/11/2026`, and React discarded the server HTML. The dashboard's "today" label had the same flaw across time zones and around midnight, as did the saved-result and bid-decision timestamps.
+- New `src/components/pocketmind/LocalDate.tsx` (`LocalDate`, `useLocalDateFormatter`, `useHydrated`): during server rendering and hydration a stored date shows as its UTC ISO form (`2026-11-10`) and "today" stays empty; right after hydration both switch to the viewer's locale and time zone. Used by the dashboard date, the analysis summary date, the saved-result notice and the bid decision timestamp.
+- Tests: `src/test/local-date-hydration.test.tsx` renders on the server under one locale (or day) and hydrates under another; all three cases failed with React's hydration mismatch before the fix.
+
 ### Improved — immersive PDF reading mode
 
 - Added Reading + Analysis alongside Standard Analysis and Fullscreen PDF. The split mode reuses the existing findings panel, supports independent PDF/analysis scrolling, page/source synchronization, a keyboard and pointer adjustable divider, and PDF/analysis tabs on mobile. Fullscreen reading retains PDF.js rendering, navigation, zoom, fit-to-width/page and original-file download. The viewer hides its duplicate filename/page caption while immersive.

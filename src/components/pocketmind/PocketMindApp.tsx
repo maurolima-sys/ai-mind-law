@@ -180,6 +180,7 @@ import {
   saveSidebarExpanded,
 } from "@/lib/layoutPreferences";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { LocalDate, useLocalDateFormatter } from "@/components/pocketmind/LocalDate";
 import { Link, useNavigate, useLocation } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -2845,13 +2846,6 @@ function OverviewScreen({
     }
   }
 
-  const todayLabel = new Date().toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-
   return (
     <div className="pm-screen">
       <div className="pm-welcome-banner">
@@ -2861,7 +2855,12 @@ function OverviewScreen({
           <p className="pm-welcome-desc">{t("screen_overview_subtitle")}</p>
         </div>
         <div className="pm-welcome-meta">
-          <time>{todayLabel}</time>
+          <time>
+            <LocalDate
+              locale="en-GB"
+              options={{ weekday: "short", day: "numeric", month: "short", year: "numeric" }}
+            />
+          </time>
           <span>{t("overview_good_to_see")}</span>
         </div>
       </div>
@@ -3281,6 +3280,7 @@ function AnalysisScreen({
   onReadingAnalysisModeChange: (open: boolean) => void;
 }) {
   const t = useT();
+  const formatDate = useLocalDateFormatter();
   const [activeTab, setActiveTab] = useState<"analysis" | "summary" | "qa" | "compare" | "checks">(
     "analysis",
   );
@@ -3623,7 +3623,7 @@ function AnalysisScreen({
           <Calendar size={16} />
           <span>
             {t("analysis_saved_result", {
-              date: new Date(analysis.generatedAt).toLocaleString(),
+              date: formatDate(analysis.generatedAt, { kind: "datetime" }),
               mode: modeLabel(processingSource, t),
             })}
           </span>
@@ -3670,7 +3670,9 @@ function AnalysisScreen({
         </div>
         <div className="pm-summary-meta">
           <span>{analysis.engine}</span>
-          <small>{new Date(analysis.generatedAt).toLocaleDateString()}</small>
+          <small>
+            <LocalDate value={analysis.generatedAt} />
+          </small>
         </div>
       </section>
 
