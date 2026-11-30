@@ -17,6 +17,10 @@
         "--only",
         "core,remoteconfig,apphosting,developerknowledge"
       ]
+    },
+    "hf-mcp-server": {
+      "type": "http",
+      "url": "https://huggingface.co/mcp?login"
     }
   }
 }
