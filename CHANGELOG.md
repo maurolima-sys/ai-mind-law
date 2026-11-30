@@ -7,6 +7,10 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Docs — evaluator walkthrough records the final rubric and Q&A state
+
+- `docs/guides/EVALUATOR_WALKTHROUGH.md` §12: the evaluation rubric row is now ✅ — served only to allowlisted accounts by the server (PR #51), checked in production at `67f8794` (owner sees the 37 criteria; no criterion text in the 13 public JavaScript files), with the public Git history noted. §7: the Q&A shows its processing source under each answer, and cloud consent now carries from Processing to Analysis (PR #52). §11: 342 tests in 63 files, all passing, at main `67f8794`.
+
 ### Security — the evaluation rubric is served only to allowlisted accounts
 
 - Production keeps the evaluation dashboard on, and PR #48 only removed the rubric from builds where it is off, so the criteria were still readable in the public `EvaluationPage-*.js` chunk. Signing up is open (email or Google), so a Supabase session alone did not restrict who could open the page either.
