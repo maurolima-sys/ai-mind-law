@@ -8,6 +8,7 @@ export default defineConfig({
     __APP_VERSION__: JSON.stringify("test"),
     __BUILD_TIME__: JSON.stringify(""),
     __COMMIT_HASH__: JSON.stringify(""),
+    __EVALUATION_BUNDLED__: JSON.stringify(true),
     "import.meta.env.DEV": JSON.stringify(true),
     "import.meta.env.PROD": JSON.stringify(false),
     "import.meta.env.MODE": JSON.stringify("test"),

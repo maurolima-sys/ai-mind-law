@@ -7,6 +7,12 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Security — the internal evaluation rubric is no longer shipped to every visitor
+
+- The `/evaluation` route returned 404 in production, but it statically imported the evaluation workspace, so the full rubric (`EVALUATION_CRITERIA`) and its storage key were compiled into the public entry bundle (`assets/index-*.js`) that every visitor downloads. A security scan flagged it as readable without signing in.
+- The flag check now also runs at build time (`__EVALUATION_BUNDLED__` in `vite.config.ts`, same rule as the route guard, moved to `src/lib/evaluationFlag.ts`). The route loads `EvaluationPage` through a dynamic import behind that constant, so production builds without `VITE_ENABLE_EVALUATION_DASHBOARD=true` contain no evaluation code at all.
+- Verification: new `src/test/evaluation-bundle.test.ts` (3) failed before the fix. Production build without the flag: rubric text found in 0 output files; control build with the flag on: found in 2 (1 public), so the check does detect it. Existing evaluation route and logout tests (14) still pass.
+
 ### Fixed — React hydration error #418 on page load
 
 - Production logged `Minified React error #418` (text mismatch) on `/analysis/demo-tender`. Root cause: the analysis summary printed the sample's date with `toLocaleDateString()` and no locale, so the Vercel server sent `11/10/2026` (en-US) while a browser in en-GB rendered `10/11/2026`, and React discarded the server HTML. The dashboard's "today" label had the same flaw across time zones and around midnight, as did the saved-result and bid-decision timestamps.
