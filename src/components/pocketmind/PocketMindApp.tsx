@@ -3604,9 +3604,20 @@ function AnalysisScreen({
             </div>
           </div>
         </div>
-        <button className="pm-button pm-button--dark" type="button" onClick={onExport}>
-          <ArrowDownToLine size={16} /> {t("toolbar_export_json")}
-        </button>
+        <div className="pm-doc-sub-actions">
+          {format === "pdf" && (
+            <button
+              className="pm-button pm-button--outline"
+              type="button"
+              onClick={() => onReadingAnalysisModeChange(true)}
+            >
+              <Columns2 size={16} aria-hidden="true" /> {t("source_reading_analysis")}
+            </button>
+          )}
+          <button className="pm-button pm-button--dark" type="button" onClick={onExport}>
+            <ArrowDownToLine size={16} /> {t("toolbar_export_json")}
+          </button>
+        </div>
       </div>
 
       {/* A prepared (mode "demo") analysis is already labelled by the workspace demo banner. */}
@@ -3761,16 +3772,6 @@ function AnalysisScreen({
               >
                 <ZoomIn size={14} />
               </button>
-              {format === "pdf" && (
-                <button
-                  type="button"
-                  className="pm-toolbar-icon-btn"
-                  aria-label={t("source_reading_analysis")}
-                  onClick={() => onReadingAnalysisModeChange(true)}
-                >
-                  <Columns2 size={15} />
-                </button>
-              )}
               {sourceFile && (
                 <button
                   type="button"

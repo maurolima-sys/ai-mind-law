@@ -44,9 +44,21 @@ export const DEFAULT_TERM_RULES: readonly TermRule[] = [
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
+const EXCERPT_CONTEXT = 72;
+
+// ~72 characters either side of the match, widened or narrowed to the nearest
+// whitespace so the excerpt never starts or ends in the middle of a word.
 function excerptAround(text: string, index: number, matchLength: number): string {
-  const start = Math.max(0, index - 72);
-  const end = Math.min(text.length, index + matchLength + 72);
+  let start = Math.max(0, index - EXCERPT_CONTEXT);
+  let end = Math.min(text.length, index + matchLength + EXCERPT_CONTEXT);
+  if (start > 0 && !/\s/.test(text[start - 1] ?? "")) {
+    const space = text.slice(start, index).search(/\s/);
+    start = space === -1 ? start : start + space + 1;
+  }
+  if (end < text.length && !/\s/.test(text[end] ?? "")) {
+    const space = text.slice(index + matchLength, end).search(/\s\S*$/);
+    end = space === -1 ? end : index + matchLength + space;
+  }
   return `${start > 0 ? "…" : ""}${text.slice(start, end).trim()}${end < text.length ? "…" : ""}`;
 }
 

@@ -60,6 +60,10 @@ jobs:
           src/test/missing-evidence-findings.test.ts
           src/lib/services/discoverDocuments.functions.ts
           src/lib/types.ts
+          src/components/pocketmind/AnalysisChecksPanel.tsx
+          src/lib/services/termChecks.ts
+          src/test/analysis-checks-panel.test.tsx
+          src/test/term-checks.test.ts
           src/lib/evaluationFlag.ts
           src/routes/evaluation.tsx
           src/components/pocketmind/EvaluationPage.tsx

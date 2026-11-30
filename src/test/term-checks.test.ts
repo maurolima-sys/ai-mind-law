@@ -27,6 +27,20 @@ describe("deterministic term checks", () => {
     expect(shall?.locations[1]?.sourceIndex).toBe(3);
   });
 
+  it("cuts excerpts at word boundaries, never mid-word", () => {
+    const before = "electrical contractor licence issued by the State Electrical Safety Board 2.2";
+    const after = "attend the mandatory site briefing held at the Northbridge depot on 8 January";
+    const [shall] = scanDocumentTerms([`${before} Tenderers shall ${after}`], ["Page 1"], rules);
+    const excerpt = shall?.locations[0]?.excerpt ?? "";
+    const words = new Set(`${before} Tenderers shall ${after}`.split(" "));
+
+    expect(excerpt).toContain("Tenderers shall attend");
+    const body = excerpt.replace(/^…/, "").replace(/…$/, "").trim();
+    const [first, ...rest] = body.split(" ");
+    expect(words.has(first ?? "")).toBe(true);
+    expect(words.has(rest.at(-1) ?? "")).toBe(true);
+  });
+
   it("matches whole words only, around punctuation", () => {
     const results = scanDocumentTerms(["(shall), shall. marshall shallow"], [], rules);
     expect(results.find((result) => result.term === "shall")?.count).toBe(2);
