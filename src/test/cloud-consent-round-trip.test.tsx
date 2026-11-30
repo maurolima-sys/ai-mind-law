@@ -16,15 +16,23 @@ import { AnalysisRunProvider } from "@/lib/analysisRunContext";
 import { LocaleProvider } from "@/lib/i18n";
 import { clearLocalWorkspace } from "@/lib/services/localWorkspace";
 import { forgetSessionProcessing } from "@/lib/sessionProcessing";
+import { Route as MonitorRoute } from "@/routes/monitor";
 
 const DOC_ID = "upload-consent-round-trip";
 const OTHER_DOC_ID = "upload-consent-other";
 
 function uploadedDocument(id: string, name: string) {
   const { analysis: _analysis, ...demo } = buildDemoDocument();
-  return { ...demo, id, name, source: "upload" as const };
+  // Text already extracted in the browser, so a run reuses it and does not stop
+  // for the OCR prompt that short PDF pages would trigger.
+  return { ...demo, id, name, source: "upload" as const, textSource: "browser" as const };
 }
 
+const mocks = vi.hoisted(() => ({ analyzeTender: vi.fn() }));
+vi.mock("@/lib/services/tenderAnalysis", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/services/tenderAnalysis")>()),
+  analyzeTender: mocks.analyzeTender,
+}));
 vi.mock("@/lib/buildInfo", () => ({ buildLabel: () => "test build" }));
 vi.mock("@/lib/services/firebaseAi", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/services/firebaseAi")>()),
@@ -63,6 +71,7 @@ beforeEach(async () => {
     JSON.stringify({ version: 1, defaultProcessingMode: "cloud" }),
   );
   forgetSessionProcessing();
+  mocks.analyzeTender.mockReset();
   await clearLocalWorkspace();
 });
 afterEach(cleanup);
@@ -101,8 +110,15 @@ function renderApp(initialPath: string) {
       return <PocketMindApp key={docId} initialScreen="analysis" initialDocumentId={docId} />;
     },
   });
+  // The real /monitor page: it does not mount PocketMindApp and sends
+  // "View analysis results" to /analysis/<docId>.
+  const monitorRoute = createRoute({
+    getParentRoute: () => root,
+    path: "/monitor",
+    component: MonitorRoute.options.component!,
+  });
   const router = createRouter({
-    routeTree: root.addChildren([processingRoute, analysisRoute]),
+    routeTree: root.addChildren([processingRoute, analysisRoute, monitorRoute]),
     history: createMemoryHistory({ initialEntries: [initialPath] }),
     defaultNotFoundComponent: () => null,
   });
@@ -150,6 +166,37 @@ describe("cloud consent across Processing and Analysis", () => {
       }),
     ).toBeChecked();
   });
+
+  it("keeps the consent through Confirm and continue, the monitor and View analysis results", async () => {
+    const sample = buildDemoDocument();
+    if (!sample.analysis) throw new Error("Sample analysis missing");
+    mocks.analyzeTender.mockResolvedValue({
+      ...sample.analysis,
+      mode: "cloud",
+      processingSource: "cloud",
+    });
+    const router = renderApp(`/processing?doc=${DOC_ID}`);
+    await screen.findAllByText("consent-tender.pdf");
+    await giveCloudConsentOnProcessing();
+
+    fireEvent.click(screen.getByRole("button", { name: /Confirm and continue/i }));
+    await settle();
+    expect(router.state.location.pathname).toBe("/monitor");
+
+    const viewResults = await screen.findAllByRole(
+      "button",
+      { name: /View analysis results/i },
+      { timeout: 10_000 },
+    );
+    // The run used the Cloud path the consent was given for.
+    expect(mocks.analyzeTender.mock.calls[0]?.[1]).toBe("cloud");
+    fireEvent.click(viewResults[0]!);
+    await settle();
+    expect(router.state.location.pathname).toBe(`/analysis/${DOC_ID}`);
+
+    await screen.findByRole("heading", { name: /Ask/i, level: 2 });
+    expect(screen.queryByRole("button", { name: "Review cloud consent" })).toBeNull();
+  }, 30_000);
 
   it("does not carry the consent over to a different document", async () => {
     const router = renderApp(`/processing?doc=${DOC_ID}`);
