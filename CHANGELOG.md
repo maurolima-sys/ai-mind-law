@@ -9,7 +9,14 @@ Format follows [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/).
 
 ### Docs — evaluator walkthrough matches v0.6.2
 
-- `docs/guides/EVALUATOR_WALKTHROUGH.md`: §5 now describes the panels as they are (source left, analysis right), the five analysis tabs, Checks & decision (deterministic term checks and the human bid decision) and Reading + Analysis, and says which of these were checked in production (build `43a87fb`) versus locally and in a Vercel Preview. §10 states that each row names its environment (local, Preview, production). §11 gives the current test count: 315 tests in 59 files, all passing, at main `5999afd`. §12 adds the version label (`v0.6.2`, checked in production) and the status of the evaluation rubric: excluded from builds without the dashboard flag since PR #48, but still readable in production while the flag remains set there.
+- `docs/guides/EVALUATOR_WALKTHROUGH.md`: §5 now describes the panels as they are (source left, analysis right), the five analysis tabs, Checks & decision (deterministic term checks and the human bid decision) and Reading + Analysis, and says which of these were checked in production (build `4c30d02`, after PR #49) versus locally and in a Vercel Preview. §10 states that each row names its environment (local, Preview, production). §11 gives the current test count: 318 tests in 60 files, all passing, at main `4c30d02`. §12 adds the version label (`v0.6.2`, checked in production) and the status of the evaluation rubric: excluded from builds without the dashboard flag since PR #48, but still readable in production while the flag remains set there.
+
+### Improved — the v0.6.2 workspace is reachable from the first screen
+
+- Reading + Analysis was entered only through an unlabelled 15 px icon in the reader toolbar, so the side-by-side workspace started below the fold under the document card and summary. It is now a labelled button beside Export JSON in the document header (the icon is removed, leaving one entry point). The header wraps on narrow screens instead of pushing Export JSON off a 375 px viewport.
+- The human bid decision now comes first in Checks & decision; before, it sat below every term match (23 on the sample).
+- Term-check excerpts are cut at word boundaries ("…ctor licence" became "…contractor licence").
+- Verification: three new tests failed before the change and pass after (`term-checks.test.ts` word boundaries, `analysis-checks-panel.test.tsx` decision order, a `processing-provenance` case for the labelled button). Full suite 312/312, tsc, lint. Checked in the browser at 1440x900 (button opens the split on the first screen; decision above the term list; excerpts start on a word) and 375x812 (no horizontal scroll).
 
 ### Security — the internal evaluation rubric is no longer shipped to every visitor
 

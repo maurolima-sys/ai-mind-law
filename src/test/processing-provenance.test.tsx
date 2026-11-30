@@ -96,6 +96,20 @@ describe("processing provenance", () => {
     expect(screen.queryByText(/This prepared analysis is simulated/)).toBeNull();
   });
 
+  it("offers Reading + Analysis as a labelled button in the document header", async () => {
+    renderApp();
+    const navigation = await screen.findByRole("navigation", { name: "Main navigation" });
+    fireEvent.click(within(navigation).getByRole("button", { name: "Analysis" }));
+
+    const labelled = screen
+      .getAllByRole("button", { name: "Reading + Analysis" })
+      .find((button) => button.textContent?.includes("Reading + Analysis"));
+    expect(labelled).toBeDefined();
+
+    fireEvent.click(labelled!);
+    expect(screen.getByRole("button", { name: "Standard analysis" })).toBeInTheDocument();
+  });
+
   it("offers reading with analysis for the text-only demo and explains the missing original PDF", async () => {
     renderApp();
     const navigation = await screen.findByRole("navigation", { name: "Main navigation" });

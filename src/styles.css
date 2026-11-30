@@ -7680,6 +7680,8 @@
 /* Screen 3: Analysis Split-Screen Aligned */
 .pm-doc-subheader-aligned {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   align-items: center;
   justify-content: space-between;
   padding: 14px 20px;
@@ -7687,6 +7689,12 @@
   border: 1px solid var(--pm-line);
   border-radius: 12px;
   margin-bottom: 18px;
+}
+.pm-doc-sub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
 }
 .pm-doc-sub-left {
   display: flex;
