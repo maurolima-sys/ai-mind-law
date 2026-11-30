@@ -58,6 +58,10 @@ jobs:
           src/test/missing-evidence-findings.test.ts
           src/lib/services/discoverDocuments.functions.ts
           src/lib/types.ts
+          src/components/pocketmind/AnalysisChecksPanel.tsx
+          src/lib/services/termChecks.ts
+          src/test/analysis-checks-panel.test.tsx
+          src/test/term-checks.test.ts
           src/components/pocketmind/SmartDiscoveryPanel.tsx
           src/test/document-processing.test.ts
           src/test/document-qa-panel.test.tsx

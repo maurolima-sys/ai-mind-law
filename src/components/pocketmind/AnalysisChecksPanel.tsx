@@ -45,6 +45,14 @@ export function AnalysisChecksPanel({
 
   return (
     <div className="pm-analysis-checks" key={documentId}>
+      {/* The decision comes first: it is the one thing the reviewer must do here,
+          and the term list below can run to dozens of matches. */}
+      <BidDecisionForm
+        key={`decision:${documentId}`}
+        decision={decision}
+        onSave={onSaveDecision}
+        onClear={onClearDecision}
+      />
       <section className="pm-analysis-check-section" aria-labelledby="pm-term-check-title">
         <div className="pm-analysis-check-heading">
           <div>
@@ -100,13 +108,6 @@ export function AnalysisChecksPanel({
           </ul>
         )}
       </section>
-
-      <BidDecisionForm
-        key={`decision:${documentId}`}
-        decision={decision}
-        onSave={onSaveDecision}
-        onClear={onClearDecision}
-      />
     </div>
   );
 }
