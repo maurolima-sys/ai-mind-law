@@ -329,15 +329,15 @@ export function buildDemoDocument(): DocumentRecord {
   };
   return {
     id: DEMO_DOC_ID,
-    name: "Riverside Civic Centre - Construction Tender.pdf",
-    project: "Riverside City Council",
+    name: "Northbridge Smart LED Street Lighting - Tender NB-2026-114.pdf",
+    project: "City of Northbridge",
     size: 8_808_038, // 8.4 MB
     source: "demo",
     format: "pdf",
     pages,
     sourceLocations: pages.map((_, index) => `Page ${index + 1}`),
     addedAt: "2026-11-10T09:00:00.000Z",
-    analysedOn: "12 May 2025 10:24",
+    analysedOn: "10 Nov 2026 09:00",
     status: "Analysed",
     analysis,
   };
