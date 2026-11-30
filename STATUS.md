@@ -41,6 +41,7 @@
 
 ## In progress
 
+- PDF reading and analysis modes — Reading + Analysis has independent scrolling, source-page synchronization, adjustable divider and mobile tabs; Fullscreen PDF is available for files with an original PDF binary. The fictional `demo-tender` has six extracted-text sections but no original PDF attached, so the UI discloses this and disables Fullscreen PDF for that sample. Provenance tests pass (9/9), TypeScript and production build pass; targeted ESLint has no errors (one existing Fast Refresh warning). Checked with a real 3-page PDF at 1920x1080 and 390 px on 2026-11-30, and covered by `e2e/reading-analysis.spec.ts`.
 - `fix/docs-production-2026-11-29` — STATUS.md and the evaluator walkthrough record the 2026-11-29 production tests.
 
 ## Performance plan
